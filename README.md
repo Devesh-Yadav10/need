@@ -161,3 +161,6 @@ It does not replace APIs or MCP. It sits on top of them. It covers the common pa
 [Get started](docs/start.md) · [How it works](docs/how-it-works.md) · [Settings](docs/settings.md) · [AI agents](docs/ai-agents.md) · [Provider file format](docs/provider-format.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 Made by [UniqueOSS](https://uniqueoss.com/), which builds open-source tools for developers. See [all projects](https://uniqueoss.com/#projects). Apache-2.0.
+
+<!-- CONTRIBUTORS:START -->
+<!-- CONTRIBUTORS:END -->

@@ -12,8 +12,8 @@ const rows = Object.entries(needs).map(([id, d]) => `| [\`${id}\`](https://uniqu
 const table = `| Need | | Providers |\n|---|---|---|\n${rows.join("\n")}\n\n✓ = docs checked`;
 const file = join(root, "README.md");
 writeFileSync(file, readFileSync(file, "utf8").replace(/(<!-- registry:start -->)[\s\S]*(<!-- registry:end -->)/, `$1\n${table}\n$2`));
-// npm and PyPI show the README on their own sites, so links there need full addresses.
-const full = readFileSync(file, "utf8").replaceAll('src="docs/', 'src="https://raw.githubusercontent.com/uniqueopensource/need/main/docs/')
+// npm and PyPI show the README on their own sites, so links there need full addresses. The contributors section stays on GitHub.
+const full = readFileSync(file, "utf8").replace(/\n+<!-- CONTRIBUTORS:START -->[\s\S]*<!-- CONTRIBUTORS:END -->/, "").replaceAll('src="docs/', 'src="https://raw.githubusercontent.com/uniqueopensource/need/main/docs/')
   .replace(/\]\((docs\/|CONTRIBUTING\.md|SECURITY\.md|LICENSE)/g, "](https://github.com/uniqueopensource/need/blob/main/$1");
 for (const p of ["js", "python"]) { writeFileSync(join(root, "packages", p, "README.md"), full); copyFileSync(join(root, "LICENSE"), join(root, "packages", p, "LICENSE")); }
 copyFileSync(join(root, "docs/demo.svg"), join(root, "site/demo.svg"));
