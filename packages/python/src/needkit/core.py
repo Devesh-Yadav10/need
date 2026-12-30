@@ -43,6 +43,26 @@ def _bad(m: str) -> NeedError:
     return NeedError("bad_config", m)
 
 
+def _suggest_needs(name: str, names: list[str]) -> list[str]:
+    # Rank nearby names by edit distance, falling back to the same namespace.
+    ranked: list[tuple[int, str]] = []
+    for candidate in names:
+        if abs(len(name) - len(candidate)) > 2:
+            continue
+        row = list(range(len(candidate) + 1))
+        for i, ch in enumerate(name):
+            next_row = [i + 1]
+            for j, other in enumerate(candidate):
+                next_row.append(min(row[j + 1] + 1, next_row[j] + 1, row[j] + int(ch != other)))
+            row = next_row
+        distance = row[-1]
+        if distance <= 2:
+            ranked.append((distance, candidate))
+    if not ranked:
+        return sorted(n for n in names if n.split(".")[0] == name.split(".")[0])[:3]
+    return [candidate for _, candidate in sorted(ranked)[:3]]
+
+
 def check_config(config: dict[str, Any], registry: dict[str, Any]) -> None:
     needs, providers = registry["needs"], registry["providers"]
     for k in config:
@@ -165,7 +185,7 @@ class Need:
     def _prepare(self, name: str, input: dict[str, Any] | None, options: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str], dict[str, Any]]:
         definition = self.registry["needs"].get(name)
         if definition is None:
-            near = [n for n in self.registry["needs"] if n.split(".")[0] == str(name).split(".")[0]]
+            near = _suggest_needs(str(name), list(self.registry["needs"]))
             raise NeedError("unknown_need", f'there is no need called "{name}"' + (f". Did you mean {' or '.join(near)}?" if near else ""), need=name)
         for k in options:
             if k not in OPTIONS and k not in ("provider", "idempotency_key"):
