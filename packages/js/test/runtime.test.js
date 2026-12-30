@@ -217,6 +217,17 @@ test("demo: tells the truth", async () => {
   const lines = []; const r = await runDemo({ registry, print: (l) => lines.push(l), pause: 0 });
   assert.deepEqual(r.inbox.map((m) => m.name), ["chat-one", "chat-two"]); assert.equal(r.charges, 1); assert.match(lines.join("\n"), /unknown/);
 });
+test(".env: a quote in the comment does not extend the value", () => {
+  const d = folder(undefined, `A="abc" # say "hi"
+B='x # y' # say 'hi'
+C=abc # say "hi"
+D="a#b"
+E="{"a":1}"
+F='it's fine'
+G="{"b":2}" # note "ignored"
+`);
+  assert.deepEqual(readEnvFile(join(d, ".env")), { A: "abc", B: "x # y", C: "abc", D: "a#b", E: '{"a":1}', F: "it's fine", G: '{"b":2}' });
+});
 test(".env: comments, quotes and spaces", () => {
   const d = folder(null, "A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n");
   assert.deepEqual(readEnvFile(join(d, ".env")), { A: "1", B: "x # y", D: "", E: "a#b", F: '"q' });

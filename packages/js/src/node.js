@@ -66,9 +66,9 @@ export function readEnvFile(file) {
     const m = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(line.trim());
     if (!m) continue;
     const v = m[2].trim();
-    const end = /^["']/.test(v) ? v.lastIndexOf(v[0]) : 0;
+    const quoted = /^(["'])(.*?)\1\s*(?:#|$)/.exec(v);
     const note = v.search(/\s#/);
-    out[m[1]] = end > 0 ? v.slice(1, end) : note >= 0 ? v.slice(0, note).trim() : v;
+    out[m[1]] = quoted ? quoted[2] : note >= 0 ? v.slice(0, note).trim() : v;
   }
   return out;
 }
