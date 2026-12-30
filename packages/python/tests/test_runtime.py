@@ -232,5 +232,8 @@ def test_env_file_quotes_in_comments(tmp_path):
 B='x # y' # say 'hi'
 C=abc # say "hi"
 D="a#b"
+E="{"a":1}"
+F='it's fine'
+G="{"b":2}" # note "ignored"
 """)
-    assert needkit._env_file(path) == {"A": "abc", "B": "x # y", "C": "abc", "D": "a#b"}
+    assert needkit._env_file(path) == {"A": "abc", "B": "x # y", "C": "abc", "D": "a#b", "E": '{"a":1}', "F": "it's fine", "G": '{"b":2}'}

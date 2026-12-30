@@ -210,8 +210,11 @@ test(".env: a quote in the comment does not extend the value", () => {
 B='x # y' # say 'hi'
 C=abc # say "hi"
 D="a#b"
+E="{"a":1}"
+F='it's fine'
+G="{"b":2}" # note "ignored"
 `);
-  assert.deepEqual(readEnvFile(join(d, ".env")), { A: "abc", B: "x # y", C: "abc", D: "a#b" });
+  assert.deepEqual(readEnvFile(join(d, ".env")), { A: "abc", B: "x # y", C: "abc", D: "a#b", E: '{"a":1}', F: "it's fine", G: '{"b":2}' });
 });
 test(".env: comments, quotes and spaces", () => {
   const d = folder(null, "A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n");
