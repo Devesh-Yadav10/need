@@ -112,7 +112,7 @@ function link(href, from, base) {
 }
 function inline(text, from, base) {
   return text.split(/(`[^`]+`)/).map((part) => part.startsWith("`") ? `<code>${esc(part.slice(1, -1))}</code>` : part.split(/(\*\*[^*]+\*\*)/).map((p) => p.startsWith("**") ? `<strong>${esc(p.slice(2, -2))}</strong>` : esc(p)).join(""))
-    .join("").replace(/\[((?:[^[\]]|<code>[^<]*<\/code>)+)\]\(([^()\s]+)\)/g, (_, t, h) => `<a href="${link(h, from, base)}">${t}</a>`);
+    .join("").replace(/\[([^[\]]+)\]\(([^()\s]+)\)/g, (_, t, h) => `<a href="${link(h, from, base)}">${t}</a>`);
 }
 const anchor = (t) => t.toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replaceAll(" ", "-");
 const cells = (row) => row.trim().slice(1, -1).split("|").map((c) => c.trim());
