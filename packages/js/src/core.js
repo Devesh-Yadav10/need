@@ -128,6 +128,8 @@ export class Need {
       for (const [s, d] of Object.entries(p.secrets ?? {})) if (!d.optional && !(await this.secret(s))) missing.push(s);
       const settings = this.config.providers?.[id]?.settings ?? {};
       for (const [s, d] of Object.entries(p.settings ?? {})) if (d.required && !has(settings, s)) missing.push(`setting ${s}`);
+      const kinds = new Set(Object.entries(p.implements).filter(([need]) => !name || name === need).map(([, how]) => how.request.exec ? "exec" : how.request.mcp ? "mcp" : "http"));
+      for (const kind of kinds) if (kind !== "http" && !(this.config.allow?.[kind] ?? []).includes(id)) missing.push(`allow.${kind}`);
       out.push({ provider: id, needs: Object.keys(p.implements), ready: missing.length === 0, missing, keyless: !Object.values(p.secrets ?? {}).some((d) => !d.optional) });
     }
     return out;

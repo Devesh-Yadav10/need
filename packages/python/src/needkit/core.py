@@ -157,6 +157,8 @@ class Need:
             missing = [s for s, d in p.get("secrets", {}).items() if not d.get("optional") and not self.secret(s)]
             settings = self.config.get("providers", {}).get(pid, {}).get("settings", {})
             missing += [f"setting {s}" for s, d in p.get("settings", {}).items() if d.get("required") and s not in settings]
+            kinds = dict.fromkeys("exec" if "exec" in how["request"] else "mcp" if "mcp" in how["request"] else "http" for need, how in p["implements"].items() if not name or name == need)
+            missing += [f"allow.{kind}" for kind in kinds if kind != "http" and pid not in self.config.get("allow", {}).get(kind, [])]
             out.append({"provider": pid, "needs": list(p["implements"]), "ready": not missing, "missing": missing, "keyless": all(d.get("optional") for d in p.get("secrets", {}).values())})
         return out
 
