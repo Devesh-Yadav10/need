@@ -181,6 +181,41 @@ test("cli: init, doctor, plan and check", () => {
   s.implements["message.send"].request.json.text = "{{input.to}}"; writeFileSync(file, JSON.stringify(s));
   const bad = run(d, "check", file); assert.equal(bad.status, 1); assert.match(bad.stdout, /never uses the input "text"/);
 });
+test("cli: list and doctor support JSON without exposing secrets", () => {
+  const d = folder({ use: { "message.send": "slack" } });
+  const missing = run(d, "doctor", "--format", "json");
+  assert.equal(missing.status, 1);
+  assert.equal(run(d, "doctor").status, missing.status);
+  assert.equal(run(d, "doctor", "--format", "text").stdout, run(d, "doctor").stdout);
+  const report = JSON.parse(missing.stdout);
+  assert.equal(report.configured, true);
+  assert.equal(report.missing, 1);
+  assert.equal(report.needs[0].need, "message.send");
+  assert.equal(report.needs[0].ready, false);
+  assert.deepEqual(report.needs[0].chosen, ["slack"]);
+  assert.deepEqual(report.needs[0].providers.find((p) => p.provider === "slack"), { provider: "slack", ready: false, missing: ["SLACK_BOT_TOKEN"] });
+  writeFileSync(join(d, ".env"), "SLACK_BOT_TOKEN=fake-token-123456\n");
+  const ready = run(d, "doctor", "--format", "json");
+  assert.equal(ready.status, 0);
+  assert.equal(JSON.parse(ready.stdout).needs[0].ready, true);
+  assert.equal(JSON.parse(ready.stdout).missing, 0);
+  const listed = run(d, "list", "--format", "json");
+  assert.equal(listed.status, 0);
+  const needs = JSON.parse(listed.stdout).needs;
+  assert.equal(needs.length, Object.keys(registry.needs).length);
+  const message = needs.find((n) => n.need === "message.send");
+  assert.deepEqual(message.providers.find((p) => p.provider === "slack"), { provider: "slack", ready: true, missing: [] });
+  for (const r of [ready, listed]) assert.ok(!r.stdout.includes("fake-token-123456"));
+  const unconfigured = run(folder(), "doctor", "--format", "json");
+  assert.equal(unconfigured.status, 0);
+  assert.equal(JSON.parse(unconfigured.stdout).configured, false);
+  assert.equal(JSON.parse(unconfigured.stdout).needs.length, needs.length);
+  assert.equal(run(d, "doctor", "--format", "xml").status, 2);
+  assert.equal(run(d, "list", "--format").status, 2);
+  assert.equal(run(d, "plan", "message.send", "--format", "json").status, 2);
+  assert.match(run(d, "--help").stdout, /--format json/);
+});
+
 test("doctor: local program requires explicit permission", () => {
   const config = { use: { "message.send": "mine" }, registry: { local: ["p"] } };
   const d = folder(config); mkdirSync(join(d, "p"));
