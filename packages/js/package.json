@@ -1,6 +1,6 @@
 {
   "name": "@uniqueoss/needkit",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Ask for a result, not an API. One call for messages, email, payments, AI and more, with safe failover.",
   "type": "module",
   "main": "./src/index.js",

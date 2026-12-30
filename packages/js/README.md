@@ -2,7 +2,7 @@
 
 # Need
 
-[![Release 1.0.0-rc.1](https://img.shields.io/badge/release-1.0.0--rc.1-111111)](https://github.com/uniqueopensource/need/releases)
+[![Release 1.0.0-rc.2](https://img.shields.io/badge/release-1.0.0--rc.2-111111)](https://github.com/uniqueopensource/need/releases)
 [![CI](https://github.com/uniqueopensource/need/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/uniqueopensource/need/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/badge/npm-%40uniqueoss%2Fneedkit-111111)](https://www.npmjs.com/package/@uniqueoss/needkit)
 [![PyPI](https://img.shields.io/badge/PyPI-needkit-111111)](https://pypi.org/project/needkit/)

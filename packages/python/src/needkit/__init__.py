@@ -15,7 +15,7 @@ from .errors import NeedError, TransportError
 from .schema import validate
 
 __all__ = ["Need", "NeedError", "Result", "TransportError", "aneed", "create_need", "need"]
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0rc2"
 
 
 def _read(path: Path) -> Any:
