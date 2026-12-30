@@ -1,0 +1,35 @@
+name: Update MailerSend branch
+on:
+  push:
+    branches: [feat/mailersend-provider]
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/mailersend-provider
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Merge latest main and rebuild
+        run: |
+          set -euo pipefail
+          git config user.name "Fr0styBox"
+          git config user.email "290175848+Fr0styBox@users.noreply.github.com"
+          git remote add upstream https://github.com/uniqueopensource/need.git
+          git fetch upstream main
+          git merge --no-edit upstream/main || true
+          git checkout --theirs README.md packages/js/README.md packages/python/README.md
+          git add README.md packages/js/README.md packages/python/README.md
+          node scripts/build-registry.mjs
+          node scripts/build-docs.mjs
+          git add -A
+          git commit -m "Merge latest main and rebuild generated files"
+          git rm .github/workflows/apply-patch.yml
+          git commit -m "Remove temporary workflow"
+          git push origin HEAD:feat/mailersend-provider
