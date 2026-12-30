@@ -1,0 +1,61 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Test JavaScript",
+      "type": "shell",
+      "command": "npm test",
+      "options": {
+        "cwd": "${workspaceFolder}/packages/js"
+      },
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Check both packages match",
+      "type": "shell",
+      "command": "node conformance/parity.mjs",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build registry",
+      "type": "shell",
+      "command": "node scripts/build-registry.mjs",
+      "problemMatcher": []
+    },
+    {
+      "label": "Install Python package",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        "packages/python[dev]"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-m",
+        "pytest",
+        "packages/python"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    }
+  ]
+}
