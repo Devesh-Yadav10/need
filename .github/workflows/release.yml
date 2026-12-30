@@ -2,8 +2,14 @@
 # It also publishes to PyPI with trusted publishing, so no token is stored. npm needs one manual release first.
 # Then set up trusted publishing there and add the repository variable PUBLISH_NPM=true.
 name: Release
+# If a tag did not start it, run it by hand from the Actions page and give the tag.
 on:
   push: { tags: ["v*"] }
+  workflow_dispatch:
+    inputs:
+      tag: { description: "Existing tag to release, such as v1.0.0", required: true, type: string }
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 permissions: { contents: read }
 jobs:
   github:
@@ -11,6 +17,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v7
+        with: { ref: "refs/tags/${{ inputs.tag || github.ref_name }}" }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - uses: actions/setup-python@v7
@@ -18,8 +25,8 @@ jobs:
       - run: (cd packages/js && npm test && npm pack --pack-destination ../..) && pip install build && python -m build packages/python
       - name: Attach the packages, and make the release if nobody made it on the website
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
-          gh release upload "$GITHUB_REF_NAME" *needkit-*.tgz packages/python/dist/* --clobber
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes ${{ contains(env.TAG, '-') && '--prerelease' || '' }}
+          gh release upload "$TAG" *needkit-*.tgz packages/python/dist/* --clobber
         env: { GH_TOKEN: "${{ github.token }}" }
   npm:
     if: vars.PUBLISH_NPM == 'true'
@@ -28,6 +35,7 @@ jobs:
     permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@v7
+        with: { ref: "refs/tags/${{ inputs.tag || github.ref_name }}" }
       - uses: actions/setup-node@v7
         with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
       # Release candidates are "latest" until 1.0.0 is out. After that, publish them with --tag next.
@@ -39,6 +47,7 @@ jobs:
     permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@v7
+        with: { ref: "refs/tags/${{ inputs.tag || github.ref_name }}" }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       - run: pip install build && python -m build packages/python
