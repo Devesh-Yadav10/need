@@ -50,7 +50,7 @@
         "message": "{{body.message}}"
       },
       "output": {
-        "id": "{{body.message_id}}"
+        "id": "{{headers.x-message-id}}"
       },
       "tests": [
         {
@@ -78,13 +78,29 @@
           },
           "response": {
             "status": 202,
-            "json": {
-              "message_id": "4f1a2b3c-5d6e-7f80-9a1b-2c3d4e5f6a7b"
+            "text": "",
+            "headers": {
+              "X-Message-Id": "m1"
             }
           },
           "output": {
-            "id": "4f1a2b3c-5d6e-7f80-9a1b-2c3d4e5f6a7b"
+            "id": "m1"
           }
+        },
+        {
+          "input": {
+            "from": "Asha <asha@example.com>",
+            "to": "ravi@example.com",
+            "subject": "Hi",
+            "text": "Hello"
+          },
+          "response": {
+            "status": 422,
+            "json": {
+              "message": "Invalid email"
+            }
+          },
+          "error": "rejected"
         }
       ]
     }
