@@ -1,5 +1,5 @@
 // Tell a customer about an order, and handle the unclear case properly.
-import need from "needkit";
+import need from "@uniqueoss/needkit";
 
 try {
   await need("message.send", { to: "Ravi", text: "Your order is on the way" });

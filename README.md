@@ -5,7 +5,7 @@
 [![CI](https://github.com/uniqueopensource/need/actions/workflows/ci.yml/badge.svg)](https://github.com/uniqueopensource/need/actions/workflows/ci.yml)
 
 ```js
-import need from "needkit";
+import need from "@uniqueoss/needkit";
 
 await need("message.send", { to: "Ravi", text: "Order ready" });
 await need("email.send", { to: "ravi@example.com", subject: "Order 12", text: "It is on the way" });
@@ -19,7 +19,7 @@ You say what you need. A settings file says who does it: Slack or Telegram, Rese
 Try that yourself, with no account and no key:
 
 ```sh
-npx github:uniqueopensource/need demo
+npx @uniqueoss/needkit demo
 ```
 
 ## Why
@@ -58,9 +58,9 @@ try {
 ## Start
 
 ```sh
-npm install github:uniqueopensource/need
-npx needkit init message.send email.send
-npx needkit doctor            # shows which keys are missing
+npm install @uniqueoss/needkit
+npx @uniqueoss/needkit init message.send email.send
+npx @uniqueoss/needkit doctor            # shows which keys are missing
 ```
 
 `need.json` holds your choices. Keys stay in the environment or in `.env`.
@@ -97,13 +97,13 @@ await aneed("web.search", {"query": "monsoon forecast"})
 Look before you send. `plan` shows the exact request, with keys hidden:
 
 ```sh
-npx needkit plan payment.link amount=50000 currency=INR description="Order 12"
+npx @uniqueoss/needkit plan payment.link amount=50000 currency=INR description="Order 12"
 ```
 
 ## For AI agents
 
 ```json
-{ "mcpServers": { "need": { "command": "npx", "args": ["-y", "github:uniqueopensource/need", "mcp"], "cwd": "/path/to/your/project" } } }
+{ "mcpServers": { "need": { "command": "npx", "args": ["-y", "@uniqueoss/needkit", "mcp"], "cwd": "/path/to/your/project" } } }
 ```
 
 The agent gets one short tool for each job you set up, not hundreds of endpoints. Tools that move money stay off unless you add `--allow-money`. When a result is unclear, the tool tells the agent not to try again. The server speaks MCP 2026-07-28 and the older versions.
@@ -130,7 +130,7 @@ The agent gets one short tool for each job you set up, not hundreds of endpoints
 ✓ = docs checked
 <!-- registry:end -->
 
-Run `npx needkit show <need>` for the inputs. Missing yours? [Add it](CONTRIBUTING.md): one JSON file, usually under 40 lines.
+Run `npx @uniqueoss/needkit show <need>` for the inputs. Missing yours? [Add it](CONTRIBUTING.md): one JSON file, usually under 40 lines.
 
 You can also put your own files in a folder and add `"registry": { "local": ["./providers"] }` to `need.json`. A provider can be an HTTP or GraphQL API, a tool on an MCP server, or a program on your computer.
 

@@ -39,7 +39,7 @@ You can set any of these for one call: `need(name, input, { timeoutMs: 5000 })`,
 Need reads keys from the environment, then from `.env` beside `need.json`. To use a vault, pass your own function:
 
 ```js
-import { createNeed } from "needkit";
+import { createNeed } from "@uniqueoss/needkit";
 const { need } = createNeed({ secret: async (name) => vault.read(name) });
 ```
 

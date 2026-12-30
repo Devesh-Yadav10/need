@@ -1,5 +1,5 @@
 {
-  "name": "needkit",
+  "name": "@uniqueoss/needkit",
   "version": "1.0.0-rc.1",
   "private": true,
   "description": "Lets npm install Need straight from GitHub. The real package is in packages/js.",

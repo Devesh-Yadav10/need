@@ -19,7 +19,7 @@ jobs:
       - name: Attach the packages, and make the release if nobody made it on the website
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
-          gh release upload "$GITHUB_REF_NAME" needkit-*.tgz packages/python/dist/* --clobber
+          gh release upload "$GITHUB_REF_NAME" *needkit-*.tgz packages/python/dist/* --clobber
         env: { GH_TOKEN: "${{ github.token }}" }
   npm:
     if: vars.PUBLISH_NPM == 'true'
