@@ -529,6 +529,125 @@
    }
   }
  },
+ "status": {
+  "providers": {
+   "local": {
+    "name": "Local",
+    "implements": {
+     "note.send": {
+      "request": {
+       "exec": {
+        "command": [
+         "example"
+        ]
+       }
+      }
+     },
+     "fact.get": {
+      "request": {
+       "mcp": {
+        "command": [
+         "example"
+        ],
+        "tool": "example"
+       }
+      }
+     }
+    }
+   },
+   "remote": {
+    "name": "Remote",
+    "implements": {
+     "note.send": {
+      "request": {
+       "url": "https://example.com"
+      }
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "name": "local permissions missing",
+    "config": {},
+    "need": "note.send",
+    "expect": {
+     "local": {
+      "ready": false,
+      "missing": [
+       "allow.exec"
+      ]
+     },
+     "remote": {
+      "ready": true,
+      "missing": []
+     }
+    }
+   },
+   {
+    "name": "local permissions granted",
+    "config": {
+     "allow": {
+      "exec": [
+       "local"
+      ]
+     }
+    },
+    "need": "note.send",
+    "expect": {
+     "local": {
+      "ready": true,
+      "missing": []
+     },
+     "remote": {
+      "ready": true,
+      "missing": []
+     }
+    }
+   },
+   {
+    "name": "mcp permission is distinct",
+    "config": {
+     "allow": {
+      "exec": [
+       "local"
+      ]
+     }
+    },
+    "need": "fact.get",
+    "expect": {
+     "local": {
+      "ready": false,
+      "missing": [
+       "allow.mcp"
+      ]
+     }
+    }
+   },
+   {
+    "name": "all permissions without need filter",
+    "config": {
+     "allow": {
+      "mcp": [
+       "local"
+      ]
+     }
+    },
+    "expect": {
+     "local": {
+      "ready": false,
+      "missing": [
+       "allow.exec"
+      ]
+     },
+     "remote": {
+      "ready": true,
+      "missing": []
+     }
+    }
+   }
+  ]
+ },
  "cases": [
   {
    "name": "write: first provider works",

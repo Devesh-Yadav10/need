@@ -181,6 +181,18 @@ test("cli: init, doctor, plan and check", () => {
   s.implements["message.send"].request.json.text = "{{input.to}}"; writeFileSync(file, JSON.stringify(s));
   const bad = run(d, "check", file); assert.equal(bad.status, 1); assert.match(bad.stdout, /never uses the input "text"/);
 });
+test("doctor: local program requires explicit permission", () => {
+  const config = { use: { "message.send": "mine" }, registry: { local: ["p"] } };
+  const d = folder(config); mkdirSync(join(d, "p"));
+  writeFileSync(join(d, "p", "mine.json"), JSON.stringify({ name: "Mine", docs: "https://example.com", implements: { "message.send": { ignores: ["to"], request: { exec: { command: ["example", "{{input.text}}"] } }, tests: [{ input: { text: "hi" }, request: { command: ["example", "hi"] }, response: { status: 200 }, output: {} }] } } }));
+  const missing = run(d, "doctor");
+  assert.equal(missing.status, 1);
+  assert.match(missing.stdout, /add "mine" to allow.exec in need.json/);
+  writeFileSync(join(d, "need.json"), JSON.stringify({ ...config, allow: { exec: ["mine"] } }));
+  const ready = run(d, "doctor");
+  assert.equal(ready.status, 0);
+  assert.match(ready.stdout, /mine: ready/);
+});
 test("config: a typo is refused", () => { assert.match(run(folder({ usee: {} }), "doctor").stderr, /usee is not a known field/); assert.match(run(folder({ use: { "payment.link": ["stripe", "razorpay"] } }), "doctor").stderr, /exactly one provider/); });
 test("local providers: a folder of your own files", () => {
   const d = folder({ use: { "message.send": "mine" }, registry: { local: ["p"] } }); mkdirSync(join(d, "p"));

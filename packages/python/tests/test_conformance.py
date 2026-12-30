@@ -52,6 +52,13 @@ def test_policy(c):
         assert keys[0] == x["key"]
 
 
+@pytest.mark.parametrize("c", SUITE["status"]["cases"], ids=lambda c: c["name"])
+def test_status(c):
+    n = Need(registry={**SUITE["registry"], "providers": SUITE["status"]["providers"]}, config=c["config"])
+    actual = {p["provider"]: {"ready": p["ready"], "missing": p["missing"]} for p in n.status(c.get("need"))}
+    assert actual == c["expect"]
+
+
 def load(folder):
     return {f.stem: {k: v for k, v in json.loads(f.read_text("utf-8")).items() if k != "$schema"} for f in sorted((ROOT / "registry" / folder).glob("*.json"))}
 

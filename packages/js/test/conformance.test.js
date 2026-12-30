@@ -42,6 +42,14 @@ for (const c of suite.cases) {
   });
 }
 
+for (const c of suite.status.cases) {
+  test(`status: ${c.name}`, async () => {
+    const n = new Need({ registry: { ...suite.registry, providers: suite.status.providers }, config: c.config });
+    const actual = Object.fromEntries((await n.status(c.need)).map(({ provider, ready, missing }) => [provider, { ready, missing }]));
+    assert.deepEqual(actual, c.expect);
+  });
+}
+
 const registry = bundleFolder(fileURLToPath(new URL("../../../registry", import.meta.url)));
 test("the registry has no lint problems", () => assert.deepEqual(lintBundle(registry), []));
 for (const id of Object.keys(registry.providers)) {
