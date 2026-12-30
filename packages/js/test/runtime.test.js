@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -231,4 +231,24 @@ G="{"b":2}" # note "ignored"
 test(".env: comments, quotes and spaces", () => {
   const d = folder(null, "A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n");
   assert.deepEqual(readEnvFile(join(d, ".env")), { A: "1", B: "x # y", D: "", E: "a#b", F: '"q' });
+});
+
+test("cli: money init requires explicit provider in noninteractive mode", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "need-payment-init-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "need.json");
+  const implicit = run(dir, "init", "payment.link");
+  assert.equal(implicit.status, 2);
+  assert.match(implicit.stderr, /payment\.link=<provider>/);
+  assert.match(implicit.stderr, /stripe/);
+  assert.equal(existsSync(path), false);
+  assert.equal(run(dir, "init", "payment.link=unknown").status, 2);
+  assert.equal(existsSync(path), false);
+  assert.equal(run(dir, "init", "payment.link=stripe", "message.send").status, 0);
+  const config = JSON.parse(readFileSync(path, "utf8"));
+  assert.equal(config.use["payment.link"], "stripe");
+  assert.equal(config.use["message.send"].length, 2);
+  const previous = readFileSync(path, "utf8");
+  assert.equal(run(dir, "init", "--force", "payment.link").status, 2);
+  assert.equal(readFileSync(path, "utf8"), previous);
 });
