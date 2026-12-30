@@ -20,7 +20,7 @@ npm install @uniqueoss/needkit
 python -m pip install needkit
 ```
 
-Python needs version 3.10 or newer. Both libraries read the same `need.json`, so one project can use both.
+Python needs version 3.10 or newer. Both libraries read the same `need.json`, so one project can use both. The Python package also installs `need list`, `need show`, `need doctor`, `need plan` and `need call`; no Node.js installation is needed for these commands.
 
 ## Choose your services
 
