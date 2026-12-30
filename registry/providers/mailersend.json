@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "MailerSend",
+  "docs": "https://developers.mailersend.com/api/v1/email/send-an-email/",
+  "hosts": [
+    "api.mailersend.com"
+  ],
+  "secrets": {
+    "MAILERSEND_API_KEY": {
+      "description": "API token"
+    }
+  },
+  "implements": {
+    "email.send": {
+      "request": {
+        "url": "https://api.mailersend.com/v1/email",
+        "headers": {
+          "authorization": "Bearer {{secret.MAILERSEND_API_KEY}}"
+        },
+        "json": {
+          "from": {
+            "email": "{{input.from | addr_email}}",
+            "name": "{{input.from | addr_name}}"
+          },
+          "to": {
+            "$each": "input.to",
+            "$as": {
+              "email": "{{item | addr_email}}",
+              "name": "{{item | addr_name}}"
+            }
+          },
+          "cc": {
+            "$each": "input.cc",
+            "$as": {
+              "email": "{{item | addr_email}}",
+              "name": "{{item | addr_name}}"
+            }
+          },
+          "reply_to": {
+            "$if": "input.reply_to",
+            "email": "{{input.reply_to | addr_email}}",
+            "name": "{{input.reply_to | addr_name}}"
+          },
+          "subject": "{{input.subject}}",
+          "text": "{{input.text}}",
+          "html": "{{input.html}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "id": "{{body.message_id}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "from": "Asha <asha@example.com>",
+            "to": "ravi@example.com",
+            "subject": "Hi",
+            "text": "Hello"
+          },
+          "request": {
+            "url": "https://api.mailersend.com/v1/email",
+            "json": {
+              "from": {
+                "email": "asha@example.com",
+                "name": "Asha"
+              },
+              "to": [
+                {
+                  "email": "ravi@example.com"
+                }
+              ],
+              "subject": "Hi",
+              "text": "Hello"
+            }
+          },
+          "response": {
+            "status": 202,
+            "json": {
+              "message_id": "4f1a2b3c-5d6e-7f80-9a1b-2c3d4e5f6a7b"
+            }
+          },
+          "output": {
+            "id": "4f1a2b3c-5d6e-7f80-9a1b-2c3d4e5f6a7b"
+          }
+        }
+      ]
+    }
+  }
+}
