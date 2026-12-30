@@ -1,9 +1,26 @@
-name: Paused
+name: Update MailerSend branch
 on:
-  workflow_dispatch:
-permissions: {}
+  push:
+    branches: [feat/mailersend-provider]
+permissions:
+  contents: write
 jobs:
-  noop:
+  update:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
-      - run: echo paused
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/mailersend-provider
+          fetch-depth: 0
+      - name: Record merge parent
+        run: |
+          set -euo pipefail
+          git config user.name "Fr0styBox"
+          git config user.email "290175848+Fr0styBox@users.noreply.github.com"
+          git remote add upstream https://github.com/uniqueopensource/need.git
+          git fetch upstream main
+          git merge -s ours --no-edit upstream/main
+          git rm .github/workflows/apply-patch.yml
+          git commit -m "Remove temporary workflow"
+          git push origin HEAD:feat/mailersend-provider
