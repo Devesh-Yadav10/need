@@ -1,4 +1,5 @@
-// Builds the website in site/ from website/home.html, the guides in docs/ and the registry. Run by build-docs.mjs.
+// Builds the pages of https://uniqueoss.com/need in site/ from website/home.html, the guides in docs/ and the registry.
+// Run by build-docs.mjs. The uniqueoss.com repository serves a copy of site/ at /need.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +9,8 @@ import { normalize, validate } from "../packages/js/src/schema.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const site = join(root, "site");
-const URL_BASE = "https://uniqueopensource.github.io/need/";
+const ORIGIN = "https://uniqueoss.com", BASE = "/need/", URL_BASE = ORIGIN + BASE;
+const clean = (url) => url.replace(/\/(?=#|$)/, "");
 const REPO = "https://github.com/uniqueopensource/need";
 const { needs, providers } = bundleFolder(join(root, "registry"));
 const { version } = JSON.parse(readFileSync(join(root, "packages/js/package.json"), "utf8"));
@@ -59,7 +61,7 @@ const effects = {
 /* ---------- Page frame ---------- */
 const nav = [["#try", "Try it"], ["#jobs", "Services"], ["#start", "Install"], ["docs/", "Docs"]];
 function page({ path = "", title, description, body, light = true, base = "../".repeat(path.split("/").length - 1), noindex = false }) {
-  const url = URL_BASE + path;
+  const url = clean(URL_BASE + path);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -165,7 +167,11 @@ const side = (here, base) => {
   return `<details class="side" open><summary>All pages</summary><nav aria-label="Documentation"><strong>Guides</strong><ul>${guides.map(([, , p, n]) => li(p, n)).join("")}</ul><strong>Jobs</strong><ul>${Object.keys(jobs).map((id) => li(`services/${slug(id)}/`, needs[id].title)).join("")}</ul></nav></details>`;
 };
 const files = new Map();
-const add = (path, html) => files.set(path, html);
+// The host has no slash at the end of an address, so every link inside the site is written in full from the root.
+const add = (path, html) => files.set(path, !path.endsWith(".html") ? html : html.replace(/ (href|src)="(?!#|https?:)([^"]*)"/g, (_, a, h) => {
+  const u = new URL(h, URL_BASE + path);
+  return ` ${a}="${clean(u.pathname + u.hash)}"`;
+}));
 const doc = (path, title, description, article) => {
   const base = "../".repeat(path.split("/").length - 1);
   add(`${path}index.html`, page({ path, title, description, body: `<div class="wrap guide">${side(path, base)}<article class="doc">${article}</article></div>` }));
@@ -248,9 +254,8 @@ const slots = {
 const home = readFileSync(join(root, "website/home.html"), "utf8").replaceAll("\r\n", "\n").trimEnd().replace(/\{\{(\w+)\}\}/g, (_, k) => { if (slots[k] === undefined) throw new Error(`website/home.html asks for ${k}`); return slots[k]; });
 const [body, script] = home.split(/\n(?=<script )/);
 add("index.html", page({ path: "", title: "Need: ask for a result, not an API", description: `One call for messages, email, payment links, AI text and more. ${Object.keys(needs).length} jobs, ${Object.keys(providers).length} services, for JavaScript, Python and AI agents.`, body, light: false }).replace("</body>", () => `${script}\n</body>`));
-add("404.html", page({ path: "404", base: "/need/", noindex: true, title: "Page not found | Need", description: "This page does not exist.", body: '<div class="wrap section"><h1 style="font-size:clamp(48px,7vw,96px);letter-spacing:-.07em;line-height:1">Not <em>here.</em></h1><p class="lead">This page does not exist, or it has moved.</p><div class="acts"><a class="btn" href="/need/">Go to Need</a><a class="more" href="/need/docs/">Read the docs</a></div></div>' }));
 const paths = [...files.keys()].filter((f) => f.endsWith("index.html")).map((f) => f.slice(0, -10)).sort();
-add("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `<url><loc>${URL_BASE}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
+add("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `<url><loc>${clean(URL_BASE + p)}</loc></url>`).join("\n")}\n</urlset>\n`);
 
 for (const dir of ["docs", "services"]) rmSync(join(site, dir), { recursive: true, force: true });
 for (const [file, text] of files) { mkdirSync(dirname(join(site, file)), { recursive: true }); writeFileSync(join(site, file), text); }

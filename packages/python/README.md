@@ -1,4 +1,4 @@
-<a href="https://uniqueopensource.github.io/need/"><img src="https://raw.githubusercontent.com/uniqueopensource/need/main/docs/banner.png" width="100%" alt="Need, by Unique. Ask for a result, not an API. One line from your code fans out to many services."></a>
+<a href="https://uniqueoss.com/need"><img src="https://raw.githubusercontent.com/uniqueopensource/need/main/docs/banner.png" width="100%" alt="Need, by Unique. Ask for a result, not an API. One line from your code fans out to many services."></a>
 
 # Need
 
@@ -8,7 +8,7 @@
 [![PyPI](https://img.shields.io/badge/PyPI-needkit-111111)](https://pypi.org/project/needkit/)
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-111111)](https://github.com/uniqueopensource/need/blob/main/LICENSE)
 
-[Website](https://uniqueopensource.github.io/need/) · [Try it in your browser](https://uniqueopensource.github.io/need/#try) · [Get started](https://uniqueopensource.github.io/need/docs/) · [Jobs and services](https://uniqueopensource.github.io/need/#jobs) · [Install](https://uniqueopensource.github.io/need/#start)
+[Website](https://uniqueoss.com/need) · [Try it in your browser](https://uniqueoss.com/need#try) · [Get started](https://uniqueoss.com/need/docs) · [Jobs and services](https://uniqueoss.com/need#jobs) · [Install](https://uniqueoss.com/need#start)
 
 **Ask for a result, not an API.** Need sends messages, emails and payment links through the services you choose. If one is down it tries the next, but only when that cannot do the job twice.
 
@@ -123,19 +123,19 @@ The agent gets one short tool for each job you set up, not hundreds of endpoints
 <!-- registry:start -->
 | Need | | Providers |
 |---|---|---|
-| [`currency.rate`](https://uniqueopensource.github.io/need/services/currency-rate/) | Get an exchange rate | ExchangeRate-API (open access) ✓ live, Frankfurter ✓ live |
-| [`email.send`](https://uniqueopensource.github.io/need/services/email-send/) | Send an email | Brevo, Mailgun, Postmark, Resend ✓, SendGrid |
-| [`issue.create`](https://uniqueopensource.github.io/need/services/issue-create/) | Open an issue or ticket | GitHub, GitLab, Linear |
-| [`message.send`](https://uniqueopensource.github.io/need/services/message-send/) | Send a chat message | Discord webhook ✓, Google Chat webhook, Mattermost webhook, Slack incoming webhook, Slack, Telegram bot |
-| [`payment.link`](https://uniqueopensource.github.io/need/services/payment-link/) | Create a payment page for a customer | Paystack, Razorpay ✓, Stripe ✓ |
-| [`place.find`](https://uniqueopensource.github.io/need/services/place-find/) | Find where a named place is | OpenStreetMap Nominatim, Open-Meteo |
-| [`push.send`](https://uniqueopensource.github.io/need/services/push-send/) | Send a push notification to your own devices | Gotify, ntfy, Pushover |
-| [`sms.send`](https://uniqueopensource.github.io/need/services/sms-send/) | Send a text message to a phone | Twilio, Vonage |
-| [`text.embed`](https://uniqueopensource.github.io/need/services/text-embed/) | Turn text into vectors | Mistral, Ollama (on your computer), OpenAI |
-| [`text.generate`](https://uniqueopensource.github.io/need/services/text-generate/) | Write text with an AI model | Anthropic, DeepSeek, Google Gemini ✓, Groq, Mistral, Ollama (on your computer), OpenAI, OpenRouter |
-| [`text.translate`](https://uniqueopensource.github.io/need/services/text-translate/) | Translate text | DeepL ✓, Google Cloud Translation, LibreTranslate |
-| [`weather.now`](https://uniqueopensource.github.io/need/services/weather-now/) | Get the current weather at a place | Open-Meteo, OpenWeather |
-| [`web.search`](https://uniqueopensource.github.io/need/services/web-search/) | Search the web | Brave Search, SearXNG (your own server), Serper, Tavily ✓ |
+| [`currency.rate`](https://uniqueoss.com/need/services/currency-rate) | Get an exchange rate | ExchangeRate-API (open access) ✓ live, Frankfurter ✓ live |
+| [`email.send`](https://uniqueoss.com/need/services/email-send) | Send an email | Brevo, Mailgun, Postmark, Resend ✓, SendGrid |
+| [`issue.create`](https://uniqueoss.com/need/services/issue-create) | Open an issue or ticket | GitHub, GitLab, Linear |
+| [`message.send`](https://uniqueoss.com/need/services/message-send) | Send a chat message | Discord webhook ✓, Google Chat webhook, Mattermost webhook, Slack incoming webhook, Slack, Telegram bot |
+| [`payment.link`](https://uniqueoss.com/need/services/payment-link) | Create a payment page for a customer | Paystack, Razorpay ✓, Stripe ✓ |
+| [`place.find`](https://uniqueoss.com/need/services/place-find) | Find where a named place is | OpenStreetMap Nominatim, Open-Meteo |
+| [`push.send`](https://uniqueoss.com/need/services/push-send) | Send a push notification to your own devices | Gotify, ntfy, Pushover |
+| [`sms.send`](https://uniqueoss.com/need/services/sms-send) | Send a text message to a phone | Twilio, Vonage |
+| [`text.embed`](https://uniqueoss.com/need/services/text-embed) | Turn text into vectors | Mistral, Ollama (on your computer), OpenAI |
+| [`text.generate`](https://uniqueoss.com/need/services/text-generate) | Write text with an AI model | Anthropic, DeepSeek, Google Gemini ✓, Groq, Mistral, Ollama (on your computer), OpenAI, OpenRouter |
+| [`text.translate`](https://uniqueoss.com/need/services/text-translate) | Translate text | DeepL ✓, Google Cloud Translation, LibreTranslate |
+| [`weather.now`](https://uniqueoss.com/need/services/weather-now) | Get the current weather at a place | Open-Meteo, OpenWeather |
+| [`web.search`](https://uniqueoss.com/need/services/web-search) | Search the web | Brave Search, SearXNG (your own server), Serper, Tavily ✓ |
 
 ✓ = docs checked
 <!-- registry:end -->

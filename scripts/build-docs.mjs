@@ -8,7 +8,7 @@ import "./build-types.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const { needs, providers } = bundleFolder(join(root, "registry"));
 const mark = (p) => (p.checked?.live ? " ✓ live" : p.checked?.docs ? " ✓" : "");
-const rows = Object.entries(needs).map(([id, d]) => `| [\`${id}\`](https://uniqueopensource.github.io/need/services/${id.replaceAll(".", "-")}/) | ${d.title} | ${Object.values(providers).filter((p) => p.implements[id]).map((p) => p.name + mark(p)).join(", ")} |`);
+const rows = Object.entries(needs).map(([id, d]) => `| [\`${id}\`](https://uniqueoss.com/need/services/${id.replaceAll(".", "-")}) | ${d.title} | ${Object.values(providers).filter((p) => p.implements[id]).map((p) => p.name + mark(p)).join(", ")} |`);
 const table = `| Need | | Providers |\n|---|---|---|\n${rows.join("\n")}\n\n✓ = docs checked`;
 const file = join(root, "README.md");
 writeFileSync(file, readFileSync(file, "utf8").replace(/(<!-- registry:start -->)[\s\S]*(<!-- registry:end -->)/, `$1\n${table}\n$2`));

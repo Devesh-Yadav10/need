@@ -5,7 +5,7 @@ import { NeedError, TransportError } from "./need/errors.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const registry = await (await fetch("./need/registry.json")).json();
+const registry = await (await fetch(new URL("./need/registry.json", import.meta.url))).json();
 const nameOf = (id) => registry.providers[id].name;
 
 // Moving strip. The second copy makes the loop seamless and is hidden from screen readers and the Tab key.

@@ -15,7 +15,7 @@
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test" },
   "keywords": ["api", "mcp", "integration", "failover", "agents", "email", "payments", "llm"],
-  "homepage": "https://uniqueopensource.github.io/need/",
+  "homepage": "https://uniqueoss.com/need",
   "bugs": "https://github.com/uniqueopensource/need/issues",
   "publishConfig": { "access": "public" },
   "license": "Apache-2.0",
