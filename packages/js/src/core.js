@@ -16,6 +16,27 @@ const HINT = {
 const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Rank nearby need names by edit distance; do not suggest unrelated names.
+function suggestNeeds(name, names) {
+  const query = Array.from(String(name));
+  const ranked = [];
+  for (const name of names) {
+    const target = Array.from(name);
+    if (Math.abs(query.length - target.length) > 2) continue;
+    let row = Array.from({ length: target.length + 1 }, (_, i) => i);
+    for (const [i, ch] of query.entries()) {
+      const next = [i + 1];
+      for (const [j, candidate] of target.entries()) {
+        next.push(Math.min(row[j + 1] + 1, next[j] + 1, row[j] + Number(ch !== candidate)));
+      }
+      row = next;
+    }
+    const distance = row[target.length];
+    if (distance <= 2) ranked.push({ name, distance });
+  }
+  return ranked.sort((a, b) => a.distance - b.distance || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).slice(0, 3).map((r) => r.name);
+}
+
 export function checkConfig(config, registry) {
   const bad = (m) => { throw new NeedError("bad_config", m); };
   for (const k of Object.keys(config)) if (!CONFIG_KEYS.has(k)) bad(`need.json has an unknown setting "${k}"`);
@@ -138,7 +159,7 @@ export class Need {
   async #prepare(name, input, options) {
     const def = has(this.registry.needs, name) ? { id: name, ...this.registry.needs[name] } : null;
     if (!def) {
-      const near = Object.keys(this.registry.needs).filter((n) => n.split(".")[0] === String(name).split(".")[0]);
+      const near = suggestNeeds(name, Object.keys(this.registry.needs));
       throw new NeedError("unknown_need", `there is no need called "${name}"${near.length ? `. Did you mean ${near.join(" or ")}?` : ""}`, { need: name });
     }
     for (const k of Object.keys(options)) if (!CALL_KEYS.has(k)) throw new NeedError("invalid_input", `unknown option "${k}"`, { need: name });

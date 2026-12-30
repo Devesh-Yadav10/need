@@ -2144,5 +2144,90 @@
     }
    }
   }
+ ],
+ "suggestions": [
+  {
+   "need": "mesage.send",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "message.send"
+   ]
+  },
+  {
+   "need": "emial.send",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "email.send"
+   ]
+  },
+  {
+   "need": "wether.now",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "weather.now"
+   ]
+  },
+  {
+   "need": "message.sent",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "message.send"
+   ]
+  },
+  {
+   "need": "completely.unrelated",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": []
+  },
+  {
+   "need": "note.see",
+   "names": [
+    "note.sen",
+    "note.set",
+    "note.send",
+    "note.sea",
+    "note.sew"
+   ],
+   "expected": [
+    "note.sea",
+    "note.sen",
+    "note.set"
+   ]
+  }
  ]
 }

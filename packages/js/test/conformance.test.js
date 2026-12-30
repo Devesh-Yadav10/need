@@ -50,6 +50,15 @@ for (const c of suite.status.cases) {
   });
 }
 
+for (const c of suite.suggestions) {
+  test(`suggestions: ${c.need}`, async () => {
+    const registry = { needs: Object.fromEntries(c.names.map((name) => [name, suite.registry.needs["note.send"]])), providers: {} };
+    const n = new Need({ registry, transports: { http: async () => { assert.fail("unexpected request"); } } });
+    const message = `there is no need called "${c.need}"` + (c.expected.length ? `. Did you mean ${c.expected.join(" or ")}?` : "");
+    await assert.rejects(n.call(c.need, {}), { code: "unknown_need", outcome: "not_done", message });
+  });
+}
+
 const registry = bundleFolder(fileURLToPath(new URL("../../../registry", import.meta.url)));
 test("the registry has no lint problems", () => assert.deepEqual(lintBundle(registry), []));
 for (const id of Object.keys(registry.providers)) {
