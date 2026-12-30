@@ -128,7 +128,10 @@ def doctor(n: Need) -> int:
         print(f'{"ok     " if ready else "missing"} {name}')
         for k in chosen:
             s = all_status[k]
-            print(f'          {k}: ' + ("ready" if s["ready"] else "set " + " and ".join(s["missing"])))
+            missing = " and ".join(
+                f'add "{k}" to {m} in need.json' if m.startswith("allow.") else f"set {m}" for m in s["missing"]
+            )
+            print(f'          {k}: ' + ("ready" if s["ready"] else missing))
     if bad:
         print(f"\n{bad} need(s) cannot run yet.")
     return int(bool(bad))

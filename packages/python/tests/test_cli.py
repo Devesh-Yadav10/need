@@ -58,6 +58,25 @@ class CliTests(unittest.TestCase):
         self.assertIn('"text":"a=b"', result.stdout)
         self.equal_commands("plan", "message.send", "--json", '{"to":"C1","text":"hello"}', "--provider", "slack")
 
+    def test_doctor_local_permission(self):
+        config = {"use": {"message.send": "mine"}, "registry": {"local": ["p"]}}
+        (self.dir / "p").mkdir()
+        (self.dir / "p" / "mine.json").write_text(json.dumps({
+            "name": "Mine", "docs": "https://example.com",
+            "implements": {"message.send": {
+                "ignores": ["to"], "request": {"exec": {"command": ["example", "{{input.text}}"]}},
+                "tests": [{"input": {"text": "hi"}, "request": {"command": ["example", "hi"]},
+                           "response": {"status": 200}, "output": {}}],
+            }},
+        }), encoding="utf-8")
+        path = self.dir / "need.json"
+        path.write_text(json.dumps(config), encoding="utf-8")
+        result = self.equal_commands("doctor", status=1)
+        self.assertIn('mine: add "mine" to allow.exec in need.json', result.stdout)
+        config["allow"] = {"exec": ["mine"]}
+        path.write_text(json.dumps(config), encoding="utf-8")
+        self.assertIn("mine: ready", self.equal_commands("doctor").stdout)
+
     def test_call(self):
         requests = []
 
