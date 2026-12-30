@@ -34,6 +34,7 @@ function suggestNeeds(name, names) {
     const distance = row[target.length];
     if (distance <= 2) ranked.push({ name, distance });
   }
+  if (!ranked.length) return names.filter((n) => n.split(".")[0] === String(name).split(".")[0]).sort().slice(0, 3);
   return ranked.sort((a, b) => a.distance - b.distance || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).slice(0, 3).map((r) => r.name);
 }
 

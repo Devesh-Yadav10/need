@@ -2203,6 +2203,31 @@
    ]
   },
   {
+   "need": "message.post",
+   "names": [
+    "message.send",
+    "email.send",
+    "message.archive",
+    "message.receive",
+    "message.broadcast"
+   ],
+   "expected": [
+    "message.archive",
+    "message.broadcast",
+    "message.receive"
+   ]
+  },
+  {
+   "need": "sms",
+   "names": [
+    "sms.send",
+    "email.send"
+   ],
+   "expected": [
+    "sms.send"
+   ]
+  },
+  {
    "need": "completely.unrelated",
    "names": [
     "message.send",

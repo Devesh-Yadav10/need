@@ -44,7 +44,7 @@ def _bad(m: str) -> NeedError:
 
 
 def _suggest_needs(name: str, names: list[str]) -> list[str]:
-    # Rank nearby names by edit distance; do not suggest unrelated names.
+    # Rank nearby names by edit distance, falling back to the same namespace.
     ranked: list[tuple[int, str]] = []
     for candidate in names:
         if abs(len(name) - len(candidate)) > 2:
@@ -58,6 +58,8 @@ def _suggest_needs(name: str, names: list[str]) -> list[str]:
         distance = row[-1]
         if distance <= 2:
             ranked.append((distance, candidate))
+    if not ranked:
+        return sorted(n for n in names if n.split(".")[0] == name.split(".")[0])[:3]
     return [candidate for _, candidate in sorted(ranked)[:3]]
 
 
