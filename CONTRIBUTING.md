@@ -30,10 +30,14 @@ Open an issue first. A need must make sense for at least two providers, and its 
 
 ```sh
 node scripts/build-registry.mjs   # check the registry and copy it into both packages
-node scripts/build-docs.mjs       # update the tables and types
+node scripts/build-docs.mjs       # update the tables, types and website
 (cd packages/js && npm test)
 (cd packages/python && pip install -e '.[dev]' && pytest && mypy && ruff check src)
 node conformance/parity.mjs       # both languages must build equal requests
 ```
 
 A change in behaviour needs a case in `conformance/policy.json`, so that both languages follow it.
+
+## Change the website
+
+The pages in `site/docs` and `site/services` are made from this repository, so do not edit them by hand. Change the guides in `docs/`, the home page in `website/home.html` or the styles in `site/style.css`, then run `node scripts/build-docs.mjs`.

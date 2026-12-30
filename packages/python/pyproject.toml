@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "needkit"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "Ask for a result, not an API. One call for messages, email, payments, AI and more, with safe failover."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,8 +14,12 @@ keywords = ["api", "mcp", "integration", "failover", "agents", "email", "payment
 classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
 dependencies = []
 
+[project.scripts]
+need = "needkit.cli:main"
+
 [project.urls]
-Homepage = "https://github.com/uniqueopensource/need"
+Homepage = "https://uniqueoss.com/need"
+Repository = "https://github.com/uniqueopensource/need"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.6", "cryptography>=42"]

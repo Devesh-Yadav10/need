@@ -529,6 +529,125 @@
    }
   }
  },
+ "status": {
+  "providers": {
+   "local": {
+    "name": "Local",
+    "implements": {
+     "note.send": {
+      "request": {
+       "exec": {
+        "command": [
+         "example"
+        ]
+       }
+      }
+     },
+     "fact.get": {
+      "request": {
+       "mcp": {
+        "command": [
+         "example"
+        ],
+        "tool": "example"
+       }
+      }
+     }
+    }
+   },
+   "remote": {
+    "name": "Remote",
+    "implements": {
+     "note.send": {
+      "request": {
+       "url": "https://example.com"
+      }
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "name": "local permissions missing",
+    "config": {},
+    "need": "note.send",
+    "expect": {
+     "local": {
+      "ready": false,
+      "missing": [
+       "allow.exec"
+      ]
+     },
+     "remote": {
+      "ready": true,
+      "missing": []
+     }
+    }
+   },
+   {
+    "name": "local permissions granted",
+    "config": {
+     "allow": {
+      "exec": [
+       "local"
+      ]
+     }
+    },
+    "need": "note.send",
+    "expect": {
+     "local": {
+      "ready": true,
+      "missing": []
+     },
+     "remote": {
+      "ready": true,
+      "missing": []
+     }
+    }
+   },
+   {
+    "name": "mcp permission is distinct",
+    "config": {
+     "allow": {
+      "exec": [
+       "local"
+      ]
+     }
+    },
+    "need": "fact.get",
+    "expect": {
+     "local": {
+      "ready": false,
+      "missing": [
+       "allow.mcp"
+      ]
+     }
+    }
+   },
+   {
+    "name": "all permissions without need filter",
+    "config": {
+     "allow": {
+      "mcp": [
+       "local"
+      ]
+     }
+    },
+    "expect": {
+     "local": {
+      "ready": false,
+      "missing": [
+       "allow.exec"
+      ]
+     },
+     "remote": {
+      "ready": true,
+      "missing": []
+     }
+    }
+   }
+  ]
+ },
  "cases": [
   {
    "name": "write: first provider works",
@@ -2024,6 +2143,116 @@
      "lacks": "AAAA-secret"
     }
    }
+  }
+ ],
+ "suggestions": [
+  {
+   "need": "mesage.send",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "message.send"
+   ]
+  },
+  {
+   "need": "emial.send",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "email.send"
+   ]
+  },
+  {
+   "need": "wether.now",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "weather.now"
+   ]
+  },
+  {
+   "need": "message.sent",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": [
+    "message.send"
+   ]
+  },
+  {
+   "need": "message.post",
+   "names": [
+    "message.send",
+    "email.send",
+    "message.archive",
+    "message.receive",
+    "message.broadcast"
+   ],
+   "expected": [
+    "message.archive",
+    "message.broadcast",
+    "message.receive"
+   ]
+  },
+  {
+   "need": "sms",
+   "names": [
+    "sms.send",
+    "email.send"
+   ],
+   "expected": [
+    "sms.send"
+   ]
+  },
+  {
+   "need": "completely.unrelated",
+   "names": [
+    "message.send",
+    "email.send",
+    "weather.now",
+    "text.embed",
+    "text.generate",
+    "text.translate"
+   ],
+   "expected": []
+  },
+  {
+   "need": "note.see",
+   "names": [
+    "note.sen",
+    "note.set",
+    "note.send",
+    "note.sea",
+    "note.sew"
+   ],
+   "expected": [
+    "note.sea",
+    "note.sen",
+    "note.set"
+   ]
   }
  ]
 }

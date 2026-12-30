@@ -15,7 +15,7 @@ from .errors import NeedError, TransportError
 from .schema import validate
 
 __all__ = ["Need", "NeedError", "Result", "TransportError", "aneed", "create_need", "need"]
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0rc2"
 
 
 def _read(path: Path) -> Any:
@@ -35,8 +35,8 @@ def _env_file(path: Path) -> dict[str, str]:
         m = re.fullmatch(r"(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)", line.strip())
         if m:
             v = m.group(2).strip()
-            end = v.rfind(v[0]) if v[:1] in ('"', "'") else 0
-            out[m.group(1)] = v[1:end] if end > 0 else re.split(r"\s#", v, maxsplit=1)[0].strip()
+            quoted = re.match(r"^([\"'])(.*?)\1\s*(?:#|$)", v)
+            out[m.group(1)] = quoted.group(2) if quoted else re.split(r"\s#", v, maxsplit=1)[0].strip()
     return out
 
 

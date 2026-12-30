@@ -181,6 +181,18 @@ test("cli: init, doctor, plan and check", () => {
   s.implements["message.send"].request.json.text = "{{input.to}}"; writeFileSync(file, JSON.stringify(s));
   const bad = run(d, "check", file); assert.equal(bad.status, 1); assert.match(bad.stdout, /never uses the input "text"/);
 });
+test("doctor: local program requires explicit permission", () => {
+  const config = { use: { "message.send": "mine" }, registry: { local: ["p"] } };
+  const d = folder(config); mkdirSync(join(d, "p"));
+  writeFileSync(join(d, "p", "mine.json"), JSON.stringify({ name: "Mine", docs: "https://example.com", implements: { "message.send": { ignores: ["to"], request: { exec: { command: ["example", "{{input.text}}"] } }, tests: [{ input: { text: "hi" }, request: { command: ["example", "hi"] }, response: { status: 200 }, output: {} }] } } }));
+  const missing = run(d, "doctor");
+  assert.equal(missing.status, 1);
+  assert.match(missing.stdout, /add "mine" to allow.exec in need.json/);
+  writeFileSync(join(d, "need.json"), JSON.stringify({ ...config, allow: { exec: ["mine"] } }));
+  const ready = run(d, "doctor");
+  assert.equal(ready.status, 0);
+  assert.match(ready.stdout, /mine: ready/);
+});
 test("config: a typo is refused", () => { assert.match(run(folder({ usee: {} }), "doctor").stderr, /usee is not a known field/); assert.match(run(folder({ use: { "payment.link": ["stripe", "razorpay"] } }), "doctor").stderr, /exactly one provider/); });
 test("local providers: a folder of your own files", () => {
   const d = folder({ use: { "message.send": "mine" }, registry: { local: ["p"] } }); mkdirSync(join(d, "p"));
@@ -204,6 +216,17 @@ test("updates: only a newer bundle with the right signature is taken", async () 
 test("demo: tells the truth", async () => {
   const lines = []; const r = await runDemo({ registry, print: (l) => lines.push(l), pause: 0 });
   assert.deepEqual(r.inbox.map((m) => m.name), ["chat-one", "chat-two"]); assert.equal(r.charges, 1); assert.match(lines.join("\n"), /unknown/);
+});
+test(".env: a quote in the comment does not extend the value", () => {
+  const d = folder(undefined, `A="abc" # say "hi"
+B='x # y' # say 'hi'
+C=abc # say "hi"
+D="a#b"
+E="{"a":1}"
+F='it's fine'
+G="{"b":2}" # note "ignored"
+`);
+  assert.deepEqual(readEnvFile(join(d, ".env")), { A: "abc", B: "x # y", C: "abc", D: "a#b", E: '{"a":1}', F: "it's fine", G: '{"b":2}' });
 });
 test(".env: comments, quotes and spaces", () => {
   const d = folder(null, "A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n");

@@ -52,6 +52,25 @@ def test_policy(c):
         assert keys[0] == x["key"]
 
 
+@pytest.mark.parametrize("c", SUITE["status"]["cases"], ids=lambda c: c["name"])
+def test_status(c):
+    n = Need(registry={**SUITE["registry"], "providers": SUITE["status"]["providers"]}, config=c["config"])
+    actual = {p["provider"]: {"ready": p["ready"], "missing": p["missing"]} for p in n.status(c.get("need"))}
+    assert actual == c["expect"]
+
+
+@pytest.mark.parametrize("c", SUITE["suggestions"], ids=lambda c: c["need"])
+def test_suggestions(c):
+    registry = {"needs": {name: SUITE["registry"]["needs"]["note.send"] for name in c["names"]}, "providers": {}}
+    n = Need(registry=registry)
+    message = f'there is no need called "{c["need"]}"'
+    if c["expected"]:
+        message += f". Did you mean {' or '.join(c['expected'])}?"
+    with pytest.raises(NeedError) as e:
+        n.call(c["need"], {})
+    assert (e.value.code, e.value.outcome, e.value.message) == ("unknown_need", "not_done", message)
+
+
 def load(folder):
     return {f.stem: {k: v for k, v in json.loads(f.read_text("utf-8")).items() if k != "$schema"} for f in sorted((ROOT / "registry" / folder).glob("*.json"))}
 

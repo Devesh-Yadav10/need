@@ -1,6 +1,6 @@
 {
   "name": "@uniqueoss/needkit",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Ask for a result, not an API. One call for messages, email, payments, AI and more, with safe failover.",
   "type": "module",
   "main": "./src/index.js",
@@ -15,7 +15,7 @@
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test" },
   "keywords": ["api", "mcp", "integration", "failover", "agents", "email", "payments", "llm"],
-  "homepage": "https://uniqueopensource.github.io/need/",
+  "homepage": "https://uniqueoss.com/need",
   "bugs": "https://github.com/uniqueopensource/need/issues",
   "publishConfig": { "access": "public" },
   "license": "Apache-2.0",
