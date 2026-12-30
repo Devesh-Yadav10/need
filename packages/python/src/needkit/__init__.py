@@ -35,7 +35,7 @@ def _env_file(path: Path) -> dict[str, str]:
         m = re.fullmatch(r"(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)", line.strip())
         if m:
             v = m.group(2).strip()
-            end = v.rfind(v[0]) if v[:1] in ('"', "'") else 0
+            end = v.find(v[0], 1) if v[:1] in ('"', "'") else 0
             out[m.group(1)] = v[1:end] if end > 0 else re.split(r"\s#", v, maxsplit=1)[0].strip()
     return out
 

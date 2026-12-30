@@ -224,3 +224,13 @@ def test_long_strange_input_is_quick():
 def test_env_file_forms(tmp_path):
     (tmp_path / ".env").write_text("A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n")
     assert needkit._env_file(tmp_path / ".env") == {"A": "1", "B": "x # y", "D": "", "E": "a#b", "F": '"q'}
+
+
+def test_env_file_quotes_in_comments(tmp_path):
+    path = tmp_path / ".env"
+    path.write_text("""A="abc" # say "hi"
+B='x # y' # say 'hi'
+C=abc # say "hi"
+D="a#b"
+""")
+    assert needkit._env_file(path) == {"A": "abc", "B": "x # y", "C": "abc", "D": "a#b"}
