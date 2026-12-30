@@ -1,8 +1,16 @@
+<a href="https://uniqueopensource.github.io/need/"><img src="https://raw.githubusercontent.com/uniqueopensource/need/main/docs/banner.png" width="100%" alt="Need, by Unique. Ask for a result, not an API. One line from your code fans out to many services."></a>
+
 # Need
 
-**Ask for a result, not an API.** · [Try it in your browser](https://uniqueopensource.github.io/need/)
+[![Release 1.0.0-rc.1](https://img.shields.io/badge/release-1.0.0--rc.1-111111)](https://github.com/uniqueopensource/need/releases)
+[![CI](https://github.com/uniqueopensource/need/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/uniqueopensource/need/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/badge/npm-%40uniqueoss%2Fneedkit-111111)](https://www.npmjs.com/package/@uniqueoss/needkit)
+[![PyPI](https://img.shields.io/badge/PyPI-needkit-111111)](https://pypi.org/project/needkit/)
+[![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-111111)](https://github.com/uniqueopensource/need/blob/main/LICENSE)
 
-[![CI](https://github.com/uniqueopensource/need/actions/workflows/ci.yml/badge.svg)](https://github.com/uniqueopensource/need/actions/workflows/ci.yml)
+[Website](https://uniqueopensource.github.io/need/) · [Try it in your browser](https://uniqueopensource.github.io/need/#try) · [Get started](https://uniqueopensource.github.io/need/docs/) · [Jobs and services](https://uniqueopensource.github.io/need/#jobs) · [Install](https://uniqueopensource.github.io/need/#start)
+
+**Ask for a result, not an API.** Need sends messages, emails and payment links through the services you choose. If one is down it tries the next, but only when that cannot do the job twice.
 
 ```js
 import need from "@uniqueoss/needkit";
@@ -14,7 +22,7 @@ await need("payment.link", { amount: 50000, currency: "INR", description: "Order
 
 You say what you need. A settings file says who does it: Slack or Telegram, Resend or Postmark, Stripe or Razorpay. Changing the provider takes one line in `need.json` and no change in your code.
 
-<img src="https://uniqueopensource.github.io/need/demo.svg" alt="Terminal: a message is delivered by the first service, then by the second when the first goes down. An unclear payment is stopped instead of repeated." width="820">
+<img src="https://raw.githubusercontent.com/uniqueopensource/need/main/docs/demo.svg" alt="Terminal: a message is delivered by the first service, then by the second when the first goes down. An unclear payment is stopped instead of repeated." width="820">
 
 Try that yourself, with no account and no key:
 
@@ -22,12 +30,14 @@ Try that yourself, with no account and no key:
 npx @uniqueoss/needkit demo
 ```
 
+If Need saves you some work, please [star the repository](https://github.com/uniqueopensource/need) so other developers can find it. Questions, bug reports and ideas are welcome in [issues](https://github.com/uniqueopensource/need/issues).
+
 ## Why
 
 Every service has its own API, its own errors and its own way to change. Need puts that knowledge in one small, tested file per provider. When a provider changes its API, one person fixes one file and every app gets the fix.
 
 - **No middleman.** Your app calls the provider directly. Your keys never pass through us.
-- **Failover that does not send twice.** See below. This is the part most retry code gets wrong.
+- **Failover that does not send twice.** See below. This part is easy to get wrong.
 - **JavaScript, Python and AI agents.** Both libraries pass the same tests, and an MCP server is included.
 - **No dependencies.** None, in either language.
 - **Providers are data, not code.** A provider file cannot run anything on your computer unless you allow it by name.
@@ -106,26 +116,26 @@ npx @uniqueoss/needkit plan payment.link amount=50000 currency=INR description="
 { "mcpServers": { "need": { "command": "npx", "args": ["-y", "@uniqueoss/needkit", "mcp"], "cwd": "/path/to/your/project" } } }
 ```
 
-The agent gets one short tool for each job you set up, not hundreds of endpoints. Tools that move money stay off unless you add `--allow-money`. When a result is unclear, the tool tells the agent not to try again. The server speaks MCP 2026-07-28 and the older versions.
+The agent gets one short tool for each job you set up, not hundreds of endpoints. Tools that move money stay off unless you add `--allow-money`. When a result is unclear, the tool tells the agent not to try again. The server speaks MCP 2026-07-28 and the older versions. See [AI agents](https://github.com/uniqueopensource/need/blob/main/docs/ai-agents.md) for Claude Code and other clients.
 
 ## What it can do
 
 <!-- registry:start -->
 | Need | | Providers |
 |---|---|---|
-| `currency.rate` | Get an exchange rate | ExchangeRate-API (open access) ✓ live, Frankfurter ✓ live |
-| `email.send` | Send an email | Brevo, Mailgun, Postmark, Resend ✓, SendGrid |
-| `issue.create` | Open an issue or ticket | GitHub, GitLab, Linear |
-| `message.send` | Send a chat message | Discord webhook ✓, Google Chat webhook, Mattermost webhook, Slack incoming webhook, Slack, Telegram bot |
-| `payment.link` | Create a payment page for a customer | Paystack, Razorpay ✓, Stripe ✓ |
-| `place.find` | Find where a named place is | OpenStreetMap Nominatim, Open-Meteo |
-| `push.send` | Send a push notification to your own devices | Gotify, ntfy, Pushover |
-| `sms.send` | Send a text message to a phone | Twilio, Vonage |
-| `text.embed` | Turn text into vectors | Mistral, Ollama (on your computer), OpenAI |
-| `text.generate` | Write text with an AI model | Anthropic, DeepSeek, Google Gemini ✓, Groq, Mistral, Ollama (on your computer), OpenAI, OpenRouter |
-| `text.translate` | Translate text | DeepL ✓, Google Cloud Translation, LibreTranslate |
-| `weather.now` | Get the current weather at a place | Open-Meteo, OpenWeather |
-| `web.search` | Search the web | Brave Search, SearXNG (your own server), Serper, Tavily ✓ |
+| [`currency.rate`](https://uniqueopensource.github.io/need/services/currency-rate/) | Get an exchange rate | ExchangeRate-API (open access) ✓ live, Frankfurter ✓ live |
+| [`email.send`](https://uniqueopensource.github.io/need/services/email-send/) | Send an email | Brevo, Mailgun, Postmark, Resend ✓, SendGrid |
+| [`issue.create`](https://uniqueopensource.github.io/need/services/issue-create/) | Open an issue or ticket | GitHub, GitLab, Linear |
+| [`message.send`](https://uniqueopensource.github.io/need/services/message-send/) | Send a chat message | Discord webhook ✓, Google Chat webhook, Mattermost webhook, Slack incoming webhook, Slack, Telegram bot |
+| [`payment.link`](https://uniqueopensource.github.io/need/services/payment-link/) | Create a payment page for a customer | Paystack, Razorpay ✓, Stripe ✓ |
+| [`place.find`](https://uniqueopensource.github.io/need/services/place-find/) | Find where a named place is | OpenStreetMap Nominatim, Open-Meteo |
+| [`push.send`](https://uniqueopensource.github.io/need/services/push-send/) | Send a push notification to your own devices | Gotify, ntfy, Pushover |
+| [`sms.send`](https://uniqueopensource.github.io/need/services/sms-send/) | Send a text message to a phone | Twilio, Vonage |
+| [`text.embed`](https://uniqueopensource.github.io/need/services/text-embed/) | Turn text into vectors | Mistral, Ollama (on your computer), OpenAI |
+| [`text.generate`](https://uniqueopensource.github.io/need/services/text-generate/) | Write text with an AI model | Anthropic, DeepSeek, Google Gemini ✓, Groq, Mistral, Ollama (on your computer), OpenAI, OpenRouter |
+| [`text.translate`](https://uniqueopensource.github.io/need/services/text-translate/) | Translate text | DeepL ✓, Google Cloud Translation, LibreTranslate |
+| [`weather.now`](https://uniqueopensource.github.io/need/services/weather-now/) | Get the current weather at a place | Open-Meteo, OpenWeather |
+| [`web.search`](https://uniqueopensource.github.io/need/services/web-search/) | Search the web | Brave Search, SearXNG (your own server), Serper, Tavily ✓ |
 
 ✓ = docs checked
 <!-- registry:end -->
@@ -148,6 +158,6 @@ It does not replace APIs or MCP. It sits on top of them. It covers the common pa
 
 ## More
 
-[How it works](https://github.com/uniqueopensource/need/blob/main/docs/how-it-works.md) · [Provider file format](https://github.com/uniqueopensource/need/blob/main/docs/provider-format.md) · [Settings](https://github.com/uniqueopensource/need/blob/main/docs/settings.md) · [Security](https://github.com/uniqueopensource/need/blob/main/SECURITY.md) · [Contributing](https://github.com/uniqueopensource/need/blob/main/CONTRIBUTING.md)
+[Get started](https://github.com/uniqueopensource/need/blob/main/docs/start.md) · [How it works](https://github.com/uniqueopensource/need/blob/main/docs/how-it-works.md) · [Settings](https://github.com/uniqueopensource/need/blob/main/docs/settings.md) · [AI agents](https://github.com/uniqueopensource/need/blob/main/docs/ai-agents.md) · [Provider file format](https://github.com/uniqueopensource/need/blob/main/docs/provider-format.md) · [Security](https://github.com/uniqueopensource/need/blob/main/SECURITY.md) · [Contributing](https://github.com/uniqueopensource/need/blob/main/CONTRIBUTING.md)
 
-Made by [uniqueoss](https://github.com/uniqueopensource). Apache-2.0.
+Made by [UniqueOSS](https://uniqueoss.com/), which builds open-source tools for developers. See [all projects](https://uniqueoss.com/#projects). Apache-2.0.

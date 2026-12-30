@@ -1,0 +1,76 @@
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="eyebrow">Need {{version}}</span>
+    <h1>Ask for<br>a <em>result.</em></h1>
+    <p>Need sends messages, emails and payment links through the services you choose. If one is down it tries the next, but only when that cannot do the job twice.</p>
+    <div class="acts"><a class="btn pale" href="#try">Try it here {{down}}</a><div class="code"><pre>npm install @uniqueoss/needkit</pre></div></div>
+  </div>
+  {{fan}}
+</div></section>
+
+<section class="strip" aria-label="Services"><div class="strip-label tag">Services <button id="motion" type="button" aria-label="Pause the moving list" aria-pressed="false"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/></svg></button></div><div class="window"><div class="track" id="track"><div class="group">{{strip}}</div></div></div></section>
+
+<section class="wrap section" id="try">
+  <h2>Break it and see</h2>
+  <p class="lead">Choose what goes wrong. This is the real Need engine, running in your browser with example services.</p>
+  <div class="asks">
+    <fieldset><legend>The job</legend><div class="pills">
+      <label><input type="radio" name="job" value="message.send" checked><span>Send a message</span></label>
+      <label><input type="radio" name="job" value="web.search"><span>Search the web</span></label>
+      <label><input type="radio" name="job" value="payment.link"><span>Create a payment link</span></label>
+    </div></fieldset>
+    <fieldset><legend>What happens at the first service</legend><div class="pills">
+      <label><input type="radio" name="fault" value="ok"><span>It works</span></label>
+      <label><input type="radio" name="fault" value="down" checked><span>It is offline</span></label>
+      <label><input type="radio" name="fault" value="key"><span>It refuses the key</span></label>
+      <label><input type="radio" name="fault" value="lost"><span>It never answers</span></label>
+    </div></fieldset>
+  </div>
+  <div class="play">
+    <div class="route">
+      <div class="hops" aria-hidden="true"><div class="hop" id="n0"></div><div class="hop" id="n1"></div><div class="hop" id="n2"></div></div>
+      <p class="say" id="say" role="status">Turn on JavaScript to run the engine here, or run <code>npx @uniqueoss/needkit demo</code> on your computer.</p>
+    </div>
+    <div class="got"><span class="tag">What your code gets</span><pre id="got"></pre></div>
+  </div>
+  <div class="real">
+    <p><b>Now a real one.</b> This asks two free exchange-rate services from your browser. If the first one fails, Need uses the second.</p>
+    <form id="live"><select name="from" aria-label="From currency"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>JPY</option></select> to <select name="to" aria-label="To currency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option></select><button class="btn">Get the rate</button></form>
+    <output id="rate" for="live"></output>
+  </div>
+</section>
+
+<section class="soft"><div class="wrap section split" id="failover">
+  <div><h2>Once,<br>not <em>twice.</em></h2><p class="lead">When a request times out, nobody knows if it worked. A simple retry sends it again. Need looks at what the job does and at what went wrong, and stops when a second try could repeat it.</p><p class="links" style="margin-top:22px"><a class="more" href="docs/how-it-works/">How it decides {{right}}</a></p></div>
+  <table class="failover"><thead><tr><th scope="col">Job</th><th scope="col">It surely did not happen</th><th scope="col">It may have happened</th></tr></thead><tbody>
+    <tr><th scope="row">Read, such as a search</th><td class="verdict">Next service</td><td class="verdict">Next service</td></tr>
+    <tr><th scope="row">Send, such as an email</th><td class="verdict">Next service</td><td class="verdict stop">Stop and tell you</td></tr>
+    <tr><th scope="row">Payment</th><td class="verdict stop">Stop</td><td class="verdict stop">Stop and tell you</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="wrap section" id="jobs">
+  <div class="head"><div><h2>{{jobs}} jobs, {{services}} services</h2><p class="lead">Need is a release candidate. Every service file is tested with example replies in both languages. Only the two exchange-rate services have also been checked with live replies, so try yours with a test key first.</p></div></div>
+  <div class="tools" id="tools" hidden><div class="pills" role="group" aria-label="Show">{{filters}}</div><input class="find" id="find" type="search" placeholder="Find a service, such as Stripe" aria-label="Find a job or service" autocomplete="off"></div>
+  <p class="sr" id="found" role="status"></p>
+  <div class="cards" id="cards">{{cards}}
+    <article class="card add" id="add"><h3><a href="docs/provider-files/">Missing a service?</a></h3><p>Add it with one JSON file. You do not need to know the code.</p><footer><span>File format</span>{{right}}</footer></article>
+  </div>
+  <p class="none" id="none" hidden>No job or service has that name yet. <a class="more" href="https://github.com/uniqueopensource/need/issues/new/choose">Ask for it on GitHub {{out}}</a></p>
+</section>
+
+<section class="soft" id="start"><div class="wrap section">
+  <div class="head"><h2>Install Need</h2><p class="links"><a class="more" href="https://www.npmjs.com/package/@uniqueoss/needkit">Need on npm {{out}}</a><a class="more" href="https://pypi.org/project/needkit/">Need on PyPI {{out}}</a></p></div>
+  {{install}}
+</div></section>
+
+<section class="wrap section split">
+  <div><h2>One file for<br>each <em>service.</em></h2><p class="lead">When a service changes its API, one person repairs one tested file, and every app gets the fix with the next update. Your app still calls the service directly, so your keys stay with you.</p><div class="acts"><a class="btn" href="docs/provider-files/">Read the file format {{right}}</a></div></div>
+  <div class="rows">
+    <a href="docs/"><span><b>Get started</b><small>Set up, check your keys, then send</small></span>{{right}}</a>
+    <a href="docs/how-it-works/"><span><b>How it works</b><small>Outcomes, retries and error codes</small></span>{{right}}</a>
+    <a href="docs/ai-agents/"><span><b>AI agents</b><small>The MCP server and what it allows</small></span>{{right}}</a>
+    <a href="docs/security/"><span><b>Security</b><small>What Need protects, and what it does not</small></span>{{right}}</a>
+  </div>
+</section>
+<script type="module" src="app.js"></script>
