@@ -120,7 +120,7 @@ class Need:
         self.registry, self.secret, self.on_event = registry, secret, on_event
         self.transports: dict[str, Callable[..., dict[str, Any]]] = {"http": http_transport, "exec": exec_transport, "mcp": mcp_transport, **(transports or {})}
         self._now, self._wait, self._random = now, wait, random
-        self._health: dict[str, list[float]] = {}
+        self._health: dict[tuple[str, str], list[float]] = {}
         self._lock = threading.Lock()
 
     def __call__(self, name: str, input: dict[str, Any] | None = None, /, **options: Any) -> dict[str, Any]:
@@ -136,7 +136,7 @@ class Need:
         key = options.get("idempotency_key") or (None if effect == "read" else str(uuid.uuid4()))
         last: NeedError | None = None
         unclear: NeedError | None = None
-        for pid in [c for c in candidates if not self._is_open(c)] or candidates:
+        for pid in [c for c in candidates if not self._is_open(c, name)] or candidates:
             try:
                 output = self._try_provider(name, definition, pid, value, policy, key, attempts)
                 return Result(output, pid, attempts, round((self._now() - started) * 1000, 3))
@@ -389,14 +389,14 @@ class Need:
                 output = self._once(name, definition, pid, built, policy)
                 self._record(attempts, name, {"provider": pid, "code": "ok", "durationMs": round((self._now() - t0) * 1000, 3)})
                 with self._lock:
-                    self._health.pop(pid, None)
+                    self._health.pop((pid, name), None)
                 return output
             except NeedError as e:
                 if effect == "read":
                     e.outcome = "not_done"  # asking twice changes nothing
                 self._record(attempts, name, {"provider": pid, "code": e.code, **({"status": e.status} if e.status is not None else {}), "durationMs": round((self._now() - t0) * 1000, 3)})
                 if e.code in TRANSIENT:
-                    self._fail(pid, policy)
+                    self._fail(pid, name, policy)
                 if e.outcome == "unknown":
                     maybe_done = True
                 # One unclear attempt stays unclear, even when a later attempt is plainly refused.
@@ -474,13 +474,13 @@ class Need:
             except Exception:  # noqa: BLE001, S110 - a broken listener must not change the result
                 pass
 
-    def _is_open(self, pid: str) -> bool:
+    def _is_open(self, pid: str, name: str) -> bool:
         with self._lock:
-            return self._health.get(pid, [0, 0])[1] > self._now()
+            return self._health.get((pid, name), [0, 0])[1] > self._now()
 
-    def _fail(self, pid: str, policy: dict[str, Any]) -> None:
+    def _fail(self, pid: str, name: str, policy: dict[str, Any]) -> None:
         with self._lock:
-            h = self._health.setdefault(pid, [0, 0])
+            h = self._health.setdefault((pid, name), [0, 0])
             h[0] += 1
             if h[0] >= policy["breakerFailures"]:
                 h[1] = self._now() + policy["breakerMs"] / 1000
