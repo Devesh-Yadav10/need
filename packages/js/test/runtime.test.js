@@ -321,3 +321,11 @@ test("cancel: a previous uncertain write stays unknown when a later provider is 
   assert.equal(error.provider, "slack");
   assert.equal(requests, 1);
 });
+
+test("jira: rejected labels and descriptions report the provider's reason", async () => {
+  for (const field of ["labels", "description"]) {
+    const message = field === "labels" ? "Labels cannot contain spaces" : "Invalid description";
+    const n = new Need({ registry, config: { use: { "issue.create": "jira" }, providers: { jira: { settings: { baseUrl: "https://example.atlassian.net" } } } }, secret: () => "synthetic", transports: { http: async () => ({ status: 400, body: { errors: { [field]: message } } }) } });
+    await assert.rejects(n.need("issue.create", { project: "DEMO", title: "Task", labels: ["two words"] }), e => code("rejected", "not_done")(e) && e.message.includes(message));
+  }
+});

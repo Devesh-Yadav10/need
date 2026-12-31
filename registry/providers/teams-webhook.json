@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Microsoft Teams Workflows webhook",
+  "docs": "https://learn.microsoft.com/en-us/connectors/teams/#when-a-teams-webhook-request-is-received",
+  "checked": {
+    "docs": "2026-12-31"
+  },
+  "settings": {
+    "endpoint": {
+      "description": "Your Workflows callback URL without its query string; configure Anyone authentication",
+      "required": true,
+      "url": true
+    },
+    "apiVersion": {
+      "description": "api-version value from the callback URL",
+      "default": "1"
+    },
+    "signedPath": {
+      "description": "sp value from callback URL, decoded",
+      "default": "/triggers/manual/run"
+    },
+    "signatureVersion": {
+      "description": "sv value from callback URL",
+      "default": "1.0"
+    }
+  },
+  "secrets": {
+    "TEAMS_WEBHOOK_SIGNATURE": {
+      "description": "The secret sig value from your callback URL (not the entire URL)"
+    }
+  },
+  "implements": {
+    "message.send": {
+      "ignores": [
+        "to"
+      ],
+      "request": {
+        "url": "{{settings.endpoint}}",
+        "query": {
+          "api-version": "{{settings.apiVersion}}",
+          "sp": "{{settings.signedPath}}",
+          "sv": "{{settings.signatureVersion}}",
+          "sig": "{{secret.TEAMS_WEBHOOK_SIGNATURE}}"
+        },
+        "json": {
+          "type": "message",
+          "attachments": [
+            {
+              "contentType": "application/vnd.microsoft.card.adaptive",
+              "contentUrl": null,
+              "content": {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "type": "AdaptiveCard",
+                "version": "1.2",
+                "body": [
+                  {
+                    "type": "TextBlock",
+                    "text": "{{input.text}}",
+                    "wrap": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.error.message}}",
+            "{{body.message}}",
+            "{{body}}"
+          ]
+        }
+      },
+      "tests": [
+        {
+          "settings": {
+            "endpoint": "https://demo.environment.api.powerplatform.com/powerautomate/automations/direct/cu/08/workflows/demo/triggers/manual/paths/invoke"
+          },
+          "secrets": {
+            "TEAMS_WEBHOOK_SIGNATURE": "synthetic"
+          },
+          "input": {
+            "text": "Hello"
+          },
+          "request": {
+            "url": "https://demo.environment.api.powerplatform.com/powerautomate/automations/direct/cu/08/workflows/demo/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=synthetic",
+            "json": {
+              "type": "message",
+              "attachments": [
+                {
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "contentUrl": null,
+                  "content": {
+                    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                    "type": "AdaptiveCard",
+                    "version": "1.2",
+                    "body": [
+                      {
+                        "type": "TextBlock",
+                        "text": "Hello",
+                        "wrap": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "response": {
+            "status": 202
+          },
+          "output": {}
+        },
+        {
+          "settings": {
+            "endpoint": "https://demo.environment.api.powerplatform.com/powerautomate/automations/direct/cu/08/workflows/demo/triggers/manual/paths/invoke"
+          },
+          "input": {
+            "text": "Hello"
+          },
+          "response": {
+            "status": 401,
+            "json": {
+              "error": {
+                "message": "Invalid signature"
+              }
+            }
+          },
+          "error": "auth_failed"
+        }
+      ]
+    }
+  }
+}
