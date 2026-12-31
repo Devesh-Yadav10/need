@@ -120,7 +120,7 @@ export interface Needs {
 export type NeedName = keyof Needs;
 export type Outcome = "not_done" | "unknown" | "done";
 export interface Policy { timeoutMs?: number; retries?: number; maxRetryAfterMs?: number; maxBytes?: number; breakerFailures?: number; breakerMs?: number; onUncertain?: "stop" | "failover" }
-export interface CallOptions extends Policy { provider?: string; idempotencyKey?: string }
+export interface CallOptions extends Policy { provider?: string; idempotencyKey?: string; signal?: AbortSignal }
 export interface Attempt { provider: string; code: string; status?: number; durationMs: number }
 export interface Result<T> { output: T; provider: string; attempts: Attempt[]; durationMs: number }
 export interface Config {
@@ -145,4 +145,4 @@ export class Need {
   status(name?: NeedName): Promise<Array<{ provider: string; needs: string[]; ready: boolean; missing: string[]; keyless: boolean }>>;
 }
 export class NeedError extends Error { code: string; outcome: Outcome; need?: string; provider?: string; status?: number; attempts: Attempt[]; errors?: string[]; toJSON(): object }
-export class TransportError extends Error { constructor(kind: "network" | "timeout" | "too_large" | "blocked", message: string, sent: boolean); kind: string; sent: boolean }
+export class TransportError extends Error { constructor(kind: "network" | "timeout" | "too_large" | "blocked" | "cancelled", message: string, sent: boolean); kind: string; sent: boolean }

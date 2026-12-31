@@ -5,21 +5,24 @@ import { TransportError } from "./errors.js";
 const MODERN = "2026-07-28";
 const LEGACY = "2025-11-25";
 
-function start(command, timeoutMs) {
+function start(command, timeoutMs, signal) {
+  if (signal?.aborted) throw new TransportError("cancelled", "the call was cancelled", false);
   const child = spawn(command[0], command.slice(1), { stdio: ["pipe", "pipe", "pipe"], shell: false, windowsHide: true });
   child.stdin.on("error", () => {}); // the child may exit before reading all input
   child.stderr.resume();
-  let timer;
+  let timer, abort;
   const failed = new Promise((_, reject) => {
     child.once("error", (e) => reject(new TransportError("network", `could not start "${command[0]}" (${e.code})`, false)));
+    abort = () => reject(new TransportError("cancelled", "the call was cancelled", true));
+    signal?.addEventListener("abort", abort, { once: true });
     timer = setTimeout(() => reject(new TransportError("timeout", `"${command[0]}" did not finish within ${timeoutMs} ms`, true)), timeoutMs);
   });
   failed.catch(() => {});
-  return { child, failed, stop() { clearTimeout(timer); child.stdin.end(); if (child.exitCode === null) child.kill(); } };
+  return { child, failed, stop() { clearTimeout(timer); signal?.removeEventListener("abort", abort); child.stdin.end(); if (child.exitCode === null) child.kill(); } };
 }
 
-export async function execTransport({ command, stdin, timeoutMs, maxBytes }) {
-  const p = start(command, timeoutMs);
+export async function execTransport({ command, stdin, timeoutMs, maxBytes, signal }) {
+  const p = start(command, timeoutMs, signal);
   const run = new Promise((resolve, reject) => {
     const out = [];
     let size = 0;
@@ -34,8 +37,8 @@ export async function execTransport({ command, stdin, timeoutMs, maxBytes }) {
   try { return await Promise.race([run, p.failed]); } finally { p.stop(); }
 }
 
-export async function mcpTransport({ command, tool, args, timeoutMs, maxBytes }) {
-  const p = start(command, timeoutMs);
+export async function mcpTransport({ command, tool, args, timeoutMs, maxBytes, signal }) {
+  const p = start(command, timeoutMs, signal);
   const waiting = new Map();
   let nextId = 1, buffer = "", size = 0;
   const closed = new Promise((_, reject) => p.child.once("close", () => reject(new TransportError("network", "the MCP server stopped before it replied", true))));
@@ -72,8 +75,9 @@ export async function mcpTransport({ command, tool, args, timeoutMs, maxBytes })
       // Older servers may ignore an unknown method, so do not wait for them for long.
       let t;
       const quiet = new Promise((r) => { t = setTimeout(() => r(null), Math.min(3000, timeoutMs / 3)); });
-      const probe = await Promise.race([request("server/discover", { _meta: meta }), quiet]);
-      clearTimeout(t);
+      let probe;
+      try { probe = await Promise.race([request("server/discover", { _meta: meta }), quiet]); }
+      finally { clearTimeout(t); }
       if (probe?.result?.supportedVersions?.includes(MODERN)) return true;
       if (probe?.error?.code === -32022) throw new TransportError("network", "the MCP server supports no protocol version that Need speaks", false);
       const init = await request("initialize", { protocolVersion: LEGACY, capabilities: {}, clientInfo });
@@ -81,6 +85,7 @@ export async function mcpTransport({ command, tool, args, timeoutMs, maxBytes })
       write({ method: "notifications/initialized" });
       return false;
     });
+    if (signal?.aborted) throw new TransportError("cancelled", "the call was cancelled", false);
     const reply = await request("tools/call", { name: tool, arguments: args ?? {}, ...(modern ? { _meta: meta } : {}) });
     if (reply.error) return { status: 400, headers: {}, body: { error: reply.error.message } };
     const r = reply.result ?? {};

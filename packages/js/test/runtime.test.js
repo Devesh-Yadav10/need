@@ -264,6 +264,64 @@ test("cli: money init requires explicit provider in noninteractive mode", (t) =>
   assert.equal(readFileSync(path, "utf8"), previous);
 });
 
+test("cancel: pre-aborted call does not look up credentials or send", async () => {
+  const n = new Need({ registry, secret: () => assert.fail("credentials looked up"), transports: { http: () => assert.fail("sent") } });
+  const signal = AbortSignal.abort();
+  await assert.rejects(n.need("message.send", hi, { signal }), code("cancelled", "not_done"));
+});
+test("cancel: while waiting for credentials", async () => {
+  const ctl = new AbortController();
+  const n = new Need({ registry, config: { use: { "message.send": "slack" } }, secret: () => { ctl.abort(); return new Promise(() => {}); }, transports: { http: () => assert.fail("sent") } });
+  await assert.rejects(n.need("message.send", hi, { signal: ctl.signal }), code("cancelled", "not_done"));
+});
+test("cancel: sent writes remain unknown and do not fail over", async (t) => {
+  const ctl = new AbortController();
+  let received = 0;
+  const url = await server(t, () => { received++; ctl.abort(); });
+  const n = new Need({ registry, config: { use: { "message.send": ["mattermost", "slack"] }, providers: { mattermost: { settings: { baseUrl: url } } }, policy: { retries: 5, onUncertain: "failover" } }, secret: () => "hook-secret" });
+  await assert.rejects(n.need("message.send", hi, { signal: ctl.signal }), code("cancelled", "unknown"));
+  assert.equal(received, 1);
+});
+test("cancel: no retry after cancelling a retry wait", async () => {
+  const ctl = new AbortController();
+  let received = 0;
+  const n = new Need({ registry, config: { use: { "web.search": ["brave", "tavily"] } }, secret: () => "key", wait: () => { ctl.abort(); return new Promise(() => {}); }, transports: { http: async () => { received++; return { status: 429, text: "" }; } } });
+  await assert.rejects(n.need("web.search", { query: "x" }, { signal: ctl.signal }), code("cancelled", "not_done"));
+  assert.equal(received, 1);
+});
+test("cancel: a running local program is stopped", async (t) => {
+  const ctl = new AbortController();
+  const d = folder();
+  t.after(() => rmSync(d, { recursive: true, force: true }));
+  const marker = join(d, "started");
+  const request = { exec: { command: [process.execPath, "-e", "require('fs').writeFileSync(process.argv[1], String(process.pid)); setInterval(()=>{}, 1000)", marker] } };
+  const pending = mine(request).need("message.send", { text: "x" }, { signal: ctl.signal });
+  const rejected = assert.rejects(pending, code("cancelled", "unknown"));
+  for (let i = 0; i < 200 && !existsSync(marker); i++) await new Promise(r => setTimeout(r, 10));
+  assert.ok(existsSync(marker));
+  const pid = Number(readFileSync(marker, "utf8"));
+  ctl.abort();
+  await rejected;
+  for (let i = 0; i < 100; i++) {
+    try { process.kill(pid, 0); } catch (err) { assert.equal(err.code, "ESRCH"); return; }
+    await new Promise(r => setTimeout(r, 10));
+  }
+  assert.fail("child still running");
+});
+test("cancel: a previous uncertain write stays unknown when a later provider is cancelled before sending", async () => {
+  const ctl = new AbortController();
+  let requests = 0;
+  const n = new Need({ registry, config: { use: { "message.send": ["slack", "mattermost"] }, policy: { retries: 0, onUncertain: "failover" } }, secret: (name) => {
+    if (name.includes("MATTERMOST")) { ctl.abort(); return new Promise(() => {}); }
+    return "key";
+  }, transports: { http: async () => { requests++; return { status: 500, text: "" }; } } });
+  const error = await n.need("message.send", hi, { signal: ctl.signal }).catch(e => e);
+  assert.equal(error.code, "cancelled");
+  assert.equal(error.outcome, "unknown");
+  assert.equal(error.provider, "slack");
+  assert.equal(requests, 1);
+});
+
 test("jira: rejected labels and descriptions report the provider's reason", async () => {
   for (const field of ["labels", "description"]) {
     const message = field === "labels" ? "Labels cannot contain spaces" : "Invalid description";

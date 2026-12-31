@@ -13,8 +13,11 @@ function codeOf(err) {
   return "";
 }
 
-export async function httpTransport({ method, url, headers, body, timeoutMs, maxBytes }) {
+export async function httpTransport({ method, url, headers, body, timeoutMs, maxBytes, signal }) {
+  if (signal?.aborted) throw new TransportError("cancelled", "the call was cancelled", false);
   const ctl = new AbortController();
+  const abort = () => ctl.abort();
+  signal?.addEventListener("abort", abort, { once: true });
   let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, timeoutMs);
   try {
@@ -34,10 +37,12 @@ export async function httpTransport({ method, url, headers, body, timeoutMs, max
     return { status: res.status, headers: Object.fromEntries(res.headers), text: new TextDecoder().decode(buf) };
   } catch (err) {
     if (err instanceof TransportError) throw err;
+    if (signal?.aborted) throw new TransportError("cancelled", "the call was cancelled", true);
     if (timedOut) throw new TransportError("timeout", `no full reply within ${timeoutMs} ms`, true);
     const code = codeOf(err);
     throw new TransportError("network", `could not reach the provider${code ? ` (${code})` : ""}`, !NOT_SENT.has(code));
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
   }
 }

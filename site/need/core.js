@@ -7,7 +7,7 @@ const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.localhost)$/i;
 const DEFAULTS = { timeoutMs: 30_000, retries: 2, maxRetryAfterMs: 10_000, maxBytes: 5_000_000, breakerFailures: 5, breakerMs: 30_000, onUncertain: "stop" };
 const POLICY_KEYS = new Set(Object.keys(DEFAULTS));
 const CONFIG_KEYS = new Set(["$schema", "use", "defaults", "providers", "aliases", "policy", "allow", "registry"]);
-const CALL_KEYS = new Set(["provider", "idempotencyKey", ...POLICY_KEYS]);
+const CALL_KEYS = new Set(["provider", "idempotencyKey", "signal", ...POLICY_KEYS]);
 const TRANSIENT = new Set(["timeout", "network", "provider_error", "rate_limited"]);
 const HINT = {
   auth_failed: "check the key and its permissions",
@@ -15,6 +15,22 @@ const HINT = {
 };
 const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const cancelled = (details, outcome = "not_done") => new NeedError("cancelled", "the call was cancelled", { ...details, outcome });
+function checkAbort(signal, details, outcome) {
+  if (signal?.aborted) throw cancelled(details, outcome);
+}
+// Race non-side-effecting preparation and waits; always remove the listener.
+async function untilAbort(signal, run, details, outcome) {
+  checkAbort(signal, details, outcome);
+  if (!signal) return run();
+  let abort;
+  const stopped = new Promise((_, reject) => {
+    abort = () => reject(cancelled(details, outcome));
+    signal.addEventListener("abort", abort, { once: true });
+  });
+  try { return await Promise.race([stopped, run()]); }
+  finally { signal.removeEventListener("abort", abort); }
+}
 
 // Rank nearby need names by edit distance; do not suggest unrelated names.
 function suggestNeeds(name, names) {
@@ -104,28 +120,33 @@ export class Need {
   /** Do it, and return { output, provider, attempts, durationMs }. */
   async call(name, input = {}, options = {}) {
     const started = this.now();
-    const { def, value, candidates, policy } = await this.#prepare(name, input, options);
+    const { signal } = options;
+    const { def, value, candidates, policy } = await untilAbort(signal, () => this.#prepare(name, input, options), { need: name });
     const attempts = [];
     const key = options.idempotencyKey ?? (def.effect === "read" ? undefined : globalThis.crypto.randomUUID());
     let last, unclear;
     const usable = candidates.filter((id) => !this.#isOpen(id));
     for (const id of usable.length ? usable : candidates) {
       try {
-        const output = await this.#tryProvider(def, id, value, { policy, key, attempts });
+        const output = await this.#tryProvider(def, id, value, { policy, key, attempts, signal });
         return { output, provider: id, attempts, durationMs: this.now() - started };
       } catch (err) {
         if (!(err instanceof NeedError)) throw err;
         last = err;
+        if (err.code === "cancelled") {
+          if (unclear) { err.outcome = "unknown"; err.provider = unclear.provider; }
+          break;
+        }
         if (err.outcome === "unknown") unclear ??= err;
         if (def.effect === "money") break;
         if (def.effect === "write" && err.outcome !== "not_done" && !(err.outcome === "unknown" && policy.onUncertain === "failover")) break;
       }
     }
-    last = unclear ?? last;
+    last = last?.code === "cancelled" ? last : unclear ?? last;
     last.attempts = attempts;
     if (last.outcome === "unknown") {
       last.message += `. It may already have been done, so check ${last.provider} before you try again`;
-    } else if (candidates.length > 1 && last.outcome === "not_done") {
+    } else if (last.code !== "cancelled" && candidates.length > 1 && last.outcome === "not_done") {
       const tried = [...new Map(attempts.map((a) => [a.provider, a.code])).entries()].map(([p, c]) => `${p}: ${c}`).join(", ");
       throw new NeedError("all_failed", `no provider could do "${name}" (${tried}). Last problem: ${last.message}`, { need: name, provider: last.provider, status: last.status, attempts });
     }
@@ -311,10 +332,10 @@ export class Need {
     return { kind: "http", method: r.method ?? "POST", url: url.href, headers, ...(body !== undefined ? { body } : {}) };
   }
 
-  async #tryProvider(def, id, input, { policy, key, attempts }) {
+  async #tryProvider(def, id, input, { policy, key, attempts, signal }) {
     const details = { need: def.id, provider: id };
     let built;
-    try { built = this.#build(def, id, input, key, await this.#credentials(def, id)); } catch (err) {
+    try { built = this.#build(def, id, input, key, await untilAbort(signal, () => this.#credentials(def, id), details)); } catch (err) {
       if (err instanceof NeedError) this.#record(attempts, { need: def.id, provider: id, code: err.code, durationMs: 0 });
       throw err;
     }
@@ -323,7 +344,8 @@ export class Need {
       const t0 = this.now();
       let failure;
       try {
-        const output = await this.#once(def, built, policy, details);
+        checkAbort(signal, details, maybeDone ? "unknown" : "not_done");
+        const output = await this.#once(def, built, policy, details, signal);
         this.#record(attempts, { need: def.id, provider: id, code: "ok", durationMs: this.now() - t0 });
         this.health.delete(id);
         return output;
@@ -337,15 +359,23 @@ export class Need {
       if (failure.outcome === "unknown") maybeDone = true;
       // One unclear attempt stays unclear, even when a later attempt is plainly refused.
       if (maybeDone && failure.outcome === "not_done") failure.outcome = "unknown";
+      if (signal?.aborted && failure.code !== "cancelled") throw cancelled(details, failure.outcome);
 
       const safe = def.effect === "read" || failure.outcome === "not_done" || Boolean(built.how.idempotencyHeader);
       const delay = failure.retryAfterMs ?? Math.min(5000, 250 * 2 ** n) * (0.5 + this.random() / 2);
       if (!TRANSIENT.has(failure.code) || !safe || n >= policy.retries || delay > policy.maxRetryAfterMs) throw failure;
-      await this.wait(delay);
+      if (signal && this.wait === sleep) {
+        let timer;
+        try {
+          await untilAbort(signal, () => new Promise((r) => { timer = setTimeout(r, delay); }), details, maybeDone ? "unknown" : "not_done");
+        } finally { clearTimeout(timer); }
+      } else {
+        await untilAbort(signal, () => this.wait(delay), details, maybeDone ? "unknown" : "not_done");
+      }
     }
   }
 
-  async #once(def, { how, ctx, request, hidden }, policy, details) {
+  async #once(def, { how, ctx, request, hidden }, policy, details, signal) {
     const { kind, ...req } = request;
     const fail = (code, message, extra) => {
       const e = new NeedError(code, redact(message, hidden), { ...details, ...extra });
@@ -355,10 +385,10 @@ export class Need {
     if (!this.transports[kind]) throw fail("not_allowed", `${details.provider} needs the "${kind}" transport, which is not available here`);
     let res;
     try {
-      res = await this.transports[kind]({ ...req, timeoutMs: policy.timeoutMs, maxBytes: policy.maxBytes });
+      res = await this.transports[kind]({ ...req, timeoutMs: policy.timeoutMs, maxBytes: policy.maxBytes, ...(signal ? { signal } : {}) });
     } catch (err) {
       if (!(err instanceof TransportError)) throw err;
-      const code = err.kind === "timeout" ? "timeout" : err.kind === "too_large" ? "bad_output" : "network";
+      const code = err.kind === "cancelled" ? "cancelled" : err.kind === "timeout" ? "timeout" : err.kind === "too_large" ? "bad_output" : "network";
       throw fail(code, `${details.provider}: ${err.message}`, { outcome: err.sent ? "unknown" : "not_done" });
     }
     const body = res.body ?? parseBody(res.text);

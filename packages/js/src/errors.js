@@ -27,7 +27,7 @@ export class TransportError extends Error {
   constructor(kind, message, sent) {
     super(message);
     this.name = "TransportError";
-    this.kind = kind; // "network" | "timeout" | "too_large" | "blocked"
+    this.kind = kind; // "network" | "timeout" | "too_large" | "blocked" | "cancelled"
     this.sent = sent;
   }
 }
