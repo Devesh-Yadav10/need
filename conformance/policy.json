@@ -2067,6 +2067,29 @@
    }
   },
   {
+   "name": "a whitespace-only key stops the call before transport",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": "a"
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "secrets": {
+    "A_KEY": " \t\n"
+   },
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": {
+     "code": "missing_secret",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
    "name": "choice: two ready providers and no setting is refused for writes",
    "need": "note.send",
    "config": {},

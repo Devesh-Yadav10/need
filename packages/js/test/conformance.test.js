@@ -42,6 +42,17 @@ for (const c of suite.cases) {
   });
 }
 
+test("status and plan use the trimmed key", async () => {
+  for (const key of ["", "  \t", "test-key \n"]) {
+    const n = new Need({ registry: suite.registry, config: { use: { "note.send": "a" } }, secret: async () => key });
+    const status = (await n.status("note.send")).find((p) => p.provider === "a");
+    const [plan] = await n.plan("note.send", { text: "hi" });
+    assert.deepEqual(status.missing, key.trim() ? [] : ["A_KEY"]);
+    assert.equal(plan.ready, Boolean(key.trim()));
+    if (!plan.ready) assert.equal(plan.code, "missing_secret");
+  }
+});
+
 for (const c of suite.status.cases) {
   test(`status: ${c.name}`, async () => {
     const n = new Need({ registry: { ...suite.registry, providers: suite.status.providers }, config: c.config });
