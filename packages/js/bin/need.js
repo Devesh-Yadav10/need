@@ -28,6 +28,7 @@ Registry
   need sign <bundle> <key file>      Sign a registry bundle
 
 Use --format json with list or doctor for machine-readable status.
+Use --idempotency-key <key> with plan or call to reuse a key for the same operation.
 For long or typed values use --json '{"amount": 500}'. Add --verbose to see each attempt.`;
 
 const out = (s = "") => process.stdout.write(`${s}\n`);
@@ -42,6 +43,11 @@ function parseArgs(argv) {
     if (!a.startsWith("--")) { rest.push(a); continue; }
     const name = a.slice(2);
     if (["verbose", "allow-money", "help", "version", "force"].includes(name)) flags[name] = true;
+    else if (name === "idempotency-key") {
+      const key = argv[++i];
+      if (!key?.trim() || key.startsWith("--")) throw usage("--idempotency-key needs a non-empty value");
+      flags.idempotencyKey = key;
+    }
     else if (["json", "provider", "format"].includes(name)) { if (argv[i + 1] === undefined) throw usage(`${a} needs a value`); flags[name] = argv[++i]; }
     else throw usage(`unknown option ${a}`);
   }
@@ -171,7 +177,7 @@ const commands = {
   async plan({ rest: [id, ...pairs], flags }) {
     if (!id) throw usage("usage: need plan <need> key=value ...");
     const n = createNeed();
-    for (const p of await n.plan(id, readInput(n.registry.needs[id], pairs, flags.json), { provider: flags.provider })) {
+    for (const p of await n.plan(id, readInput(n.registry.needs[id], pairs, flags.json), { provider: flags.provider, idempotencyKey: flags.idempotencyKey })) {
       if (!p.ready) { out(`${p.provider}: not ready. ${p.problem}\n`); continue; }
       const r = p.request;
       out(`${p.provider}: ${r.kind === "http" ? `${r.method} ${r.url}` : r.command.join(" ")}`);
@@ -185,7 +191,7 @@ const commands = {
   async call({ rest: [id, ...pairs], flags }) {
     if (!id) throw usage("usage: need call <need> key=value ...");
     const n = createNeed({ onEvent: flags.verbose ? (e) => process.stderr.write(`${e.provider}: ${e.code}${e.status ? ` (${e.status})` : ""} ${e.durationMs} ms\n`) : undefined });
-    const r = await n.call(id, readInput(n.registry.needs[id], pairs, flags.json), { provider: flags.provider });
+    const r = await n.call(id, readInput(n.registry.needs[id], pairs, flags.json), { provider: flags.provider, idempotencyKey: flags.idempotencyKey });
     out(JSON.stringify(r.output, null, 2));
   },
   async check({ rest }) {
@@ -223,6 +229,9 @@ try {
   else if (name === "--version" || name === "version") out(version);
   else if (!Object.prototype.hasOwnProperty.call(commands, name)) throw usage(`unknown command "${name}". Run: need help`);
   else {
+    if (args.flags.idempotencyKey !== undefined && !["plan", "call"].includes(name)) {
+      throw usage("--idempotency-key is only available for plan and call");
+    }
     if (args.flags.format !== undefined && (!["list", "doctor"].includes(name) || !["json", "text"].includes(args.flags.format))) {
       throw usage("--format must be json or text, and is only available for list and doctor");
     }

@@ -37,3 +37,12 @@ await need("payment.link", { amount: 50000, currency: "INR", description: "Order
 ```
 
 This only helps with providers that support such keys. `need plan` shows whether an `idempotency-key` header is sent. `amount` is in the smallest unit, so 50000 means 500.00 INR.
+
+On the command line, pass the same non-empty key to `need plan` and `need call`. For example, preview a Stripe request without sending it.
+
+```sh
+need plan payment.link --provider stripe --idempotency-key order-12 \
+  amount=50000 currency=INR description="Order 12" return_url=https://example.com/thanks
+```
+
+Replace `plan` with `call` to send it. Keep the key and inputs the same when retrying that order. Use a new key for a new order.

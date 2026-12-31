@@ -148,6 +148,19 @@ for (const [era, modern] of [["2026-07-28", true], ["older", false]]) test(`mcp 
 
 const folder = (config, env = "") => { const d = mkdtempSync(join(tmpdir(), "need-")); if (config) writeFileSync(join(d, "need.json"), JSON.stringify(config)); if (env) writeFileSync(join(d, ".env"), env); return d; };
 const run = (cwd, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: CLEAN });
+test("CLI plans show a supplied payment key and reject missing or blank keys", () => {
+  const d = folder({ use: { "payment.link": "stripe" } }, "STRIPE_SECRET_KEY=fake-key\n");
+  const args = ["payment.link", "amount=500", "currency=USD", "description=Tea", "return_url=https://example.com"];
+  const plan = run(d, "plan", ...args, "--idempotency-key", "order-12");
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.match(plan.stdout, /idempotency-key: order-12/);
+  assert.match(run(d, "plan", ...args).stdout, /idempotency-key: <new key per call>/);
+  for (const values of [[], [""], ["  "], ["--verbose"]]) {
+    const bad = run(d, "plan", ...args, "--idempotency-key", ...values);
+    assert.equal(bad.status, 2);
+    assert.match(bad.stderr, /--idempotency-key needs/);
+  }
+});
 const META = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} };
 const talk = (cwd, args, messages) => new Promise((resolve) => {
   const c = spawn(process.execPath, [CLI, "mcp", ...args], { cwd, env: CLEAN }); let out = "";
