@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Exa",
+  "docs": "https://exa.ai/docs/search/migrate-to-exa",
+  "checked": {
+    "docs": "2026-12-31"
+  },
+  "hosts": [
+    "api.exa.ai"
+  ],
+  "secrets": {
+    "EXA_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "implements": {
+    "web.search": {
+      "request": {
+        "url": "https://api.exa.ai/search",
+        "headers": {
+          "x-api-key": "{{secret.EXA_API_KEY}}"
+        },
+        "json": {
+          "query": "{{input.query}}",
+          "numResults": {
+            "$first": [
+              "{{input.limit}}",
+              10
+            ]
+          },
+          "contents": {
+            "highlights": true
+          }
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.error}}",
+            "{{body.message}}"
+          ]
+        }
+      },
+      "output": {
+        "results": {
+          "$each": "body.results",
+          "$as": {
+            "title": "{{item.title}}",
+            "url": "{{item.url}}",
+            "snippet": "{{item.highlights | first}}"
+          }
+        }
+      },
+      "tests": [
+        {
+          "input": {
+            "query": "synthetic query",
+            "limit": 2
+          },
+          "request": {
+            "url": "https://api.exa.ai/search",
+            "headers": {
+              "x-api-key": "TEST_EXA_API_KEY"
+            },
+            "json": {
+              "query": "synthetic query",
+              "numResults": 2,
+              "contents": {
+                "highlights": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "results": [
+                {
+                  "title": "Example",
+                  "url": "https://example.com/a",
+                  "highlights": [
+                    "First passage",
+                    "Second passage"
+                  ]
+                },
+                {
+                  "url": "https://example.com/b"
+                }
+              ]
+            }
+          },
+          "output": {
+            "results": [
+              {
+                "title": "Example",
+                "url": "https://example.com/a",
+                "snippet": "First passage"
+              },
+              {
+                "url": "https://example.com/b"
+              }
+            ]
+          }
+        },
+        {
+          "input": {
+            "query": "query"
+          },
+          "request": {
+            "url": "https://api.exa.ai/search",
+            "json": {
+              "query": "query",
+              "numResults": 10,
+              "contents": {
+                "highlights": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "results": []
+            }
+          },
+          "output": {
+            "results": []
+          }
+        },
+        {
+          "input": {
+            "query": "query"
+          },
+          "response": {
+            "status": 401,
+            "json": {
+              "error": "Unauthorized"
+            }
+          },
+          "error": "auth_failed"
+        }
+      ]
+    }
+  }
+}
