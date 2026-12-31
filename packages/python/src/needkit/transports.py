@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 import queue
 import socket
 import ssl
@@ -63,16 +64,80 @@ def _start(command: list[str]) -> subprocess.Popen[bytes]:
 
 
 def exec_transport(*, command: list[str], timeout: float, max_bytes: int, stdin: str | None = None) -> dict[str, Any]:
+    input_data = (stdin or "").encode()
     p = _start(command)
+    end = time.monotonic() + timeout
+    output: queue.Queue[bytes | None] = queue.Queue(maxsize=1)
+    stopped = threading.Event()
+
+    def publish(chunk: bytes | None) -> bool:
+        while not stopped.is_set():
+            try:
+                output.put(chunk, timeout=0.1)
+                return True
+            except queue.Full:
+                pass
+        return False
+
+    def read_output() -> None:
+        assert p.stdout
+        try:
+            while chunk := os.read(p.stdout.fileno(), 65536):
+                if not publish(chunk):
+                    return
+        except (OSError, ValueError):
+            pass
+        finally:
+            publish(None)
+            try:
+                p.stdout.close()
+            except (OSError, ValueError):
+                pass
+
+    def write_input() -> None:
+        assert p.stdin
+        try:
+            p.stdin.write(input_data)
+            p.stdin.flush()
+        except (OSError, ValueError):
+            pass
+        finally:
+            try:
+                p.stdin.close()
+            except (OSError, ValueError):
+                pass
+
+    reader = threading.Thread(target=read_output, daemon=True)
+    writer = threading.Thread(target=write_input, daemon=True)
+    reader.start()
+    writer.start()
+    out = bytearray()
     try:
-        out, _ = p.communicate((stdin or "").encode(), timeout=timeout)
-    except subprocess.TimeoutExpired as e:
-        p.kill()
-        p.communicate()
-        raise TransportError("timeout", f'"{command[0]}" did not finish within {round(timeout * 1000)} ms', True) from e
-    if len(out) > max_bytes:
-        raise TransportError("too_large", f"the output is larger than {max_bytes} bytes", True)
-    return {"status": p.returncode, "headers": {}, "text": out.decode("utf-8", "replace")}
+        while True:
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                raise TransportError("timeout", f'"{command[0]}" did not finish within {round(timeout * 1000)} ms', True)
+            try:
+                chunk = output.get(timeout=remaining)
+            except queue.Empty:
+                raise TransportError("timeout", f'"{command[0]}" did not finish within {round(timeout * 1000)} ms', True) from None
+            if chunk is None:
+                break
+            if len(out) + len(chunk) > max_bytes:
+                raise TransportError("too_large", f"the output is larger than {max_bytes} bytes", True)
+            out.extend(chunk)
+        try:
+            p.wait(timeout=max(0, end - time.monotonic()))
+        except subprocess.TimeoutExpired as e:
+            raise TransportError("timeout", f'"{command[0]}" did not finish within {round(timeout * 1000)} ms', True) from e
+        return {"status": p.returncode, "headers": {}, "text": bytes(out).decode("utf-8", "replace")}
+    finally:
+        stopped.set()
+        if p.poll() is None:
+            p.kill()
+        p.wait()
+        reader.join(timeout=1)
+        writer.join(timeout=1)
 
 
 MODERN, LEGACY = "2026-07-28", "2025-11-25"
