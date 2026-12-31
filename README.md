@@ -186,8 +186,8 @@ Made by [UniqueOSS](https://uniqueoss.com/), which builds open-source tools for 
   <a href="https://github.com/Devesh-Yadav10" title="Devesh-Yadav10"><img src=".github/contributors/devesh-yadav10.svg" width="40" height="40" alt="Devesh-Yadav10"/></a>
   <a href="https://github.com/Fr0styBox" title="Fr0styBox"><img src=".github/contributors/fr0stybox.svg" width="40" height="40" alt="Fr0styBox"/></a>
   <a href="https://github.com/jamalstingray" title="jamalstingray"><img src=".github/contributors/jamalstingray.svg" width="40" height="40" alt="jamalstingray"/></a>
-  <a href="https://github.com/durgeshmatam" title="durgeshmatam"><img src=".github/contributors/durgeshmatam.svg" width="40" height="40" alt="durgeshmatam"/></a>
   <a href="https://github.com/claude" title="claude"><img src=".github/contributors/claude.svg" width="40" height="40" alt="claude"/></a>
+  <a href="https://github.com/durgeshmatam" title="durgeshmatam"><img src=".github/contributors/durgeshmatam.svg" width="40" height="40" alt="durgeshmatam"/></a>
   <a href="https://github.com/Enrilefty" title="Enrilefty"><img src=".github/contributors/enrilefty.svg" width="40" height="40" alt="Enrilefty"/></a>
   <a href="https://github.com/Lazorisnotgood" title="Lazorisnotgood"><img src=".github/contributors/lazorisnotgood.svg" width="40" height="40" alt="Lazorisnotgood"/></a>
 </p>
