@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, rmSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, rmSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -309,6 +309,31 @@ G="{"b":2}" # note "ignored"
 test(".env: comments, quotes and spaces", () => {
   const d = folder(null, "A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n");
   assert.deepEqual(readEnvFile(join(d, ".env")), { A: "1", B: "x # y", D: "", E: "a#b", F: '"q' });
+});
+
+test("cli: init writes empty keys for the final provider selection and leaves .env alone", (t) => {
+  const dir = folder(null, "OPENAI_API_KEY=private-value\n");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const example = join(dir, ".env.example");
+  writeFileSync(example, "KEEP=\n");
+  const kept = run(dir, "init", "email.send");
+  assert.equal(kept.status, 0, kept.stderr);
+  assert.match(kept.stdout, /Kept your \.env\.example.*BREVO_API_KEY/);
+  assert.ok(!kept.stdout.includes("private-value"));
+  assert.equal(readFileSync(example, "utf8"), "KEEP=\n");
+  assert.equal(existsSync(join(dir, "need.json")), true);
+  const result = run(dir, "init", "--force", "text.generate=openai", "text.embed=openai", "payment.link=stripe");
+  assert.equal(result.status, 0, result.stderr);
+  const text = readFileSync(example, "utf8");
+  assert.match(text, /# API key\nOPENAI_API_KEY=\n/);
+  assert.match(text, /# Secret key.*\nSTRIPE_SECRET_KEY=\n/);
+  assert.deepEqual(text.split("\n").filter((line) => line && !line.startsWith("#")), ["OPENAI_API_KEY=", "STRIPE_SECRET_KEY="]);
+  assert.equal(readFileSync(join(dir, ".env"), "utf8"), "OPENAI_API_KEY=private-value\n");
+  assert.ok(!(result.stdout + result.stderr + text).includes("private-value"));
+  rmSync(example);
+  linkSync(join(dir, ".env"), example);
+  assert.equal(run(dir, "init", "--force", "email.send").status, 2);
+  assert.equal(readFileSync(join(dir, ".env"), "utf8"), "OPENAI_API_KEY=private-value\n");
 });
 
 test("cli: money init requires explicit provider in noninteractive mode", (t) => {

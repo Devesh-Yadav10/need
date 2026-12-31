@@ -47,6 +47,8 @@ Ravi has a different address on each service. The alias keeps both, so your code
 
 ## Add your keys
 
+`need init` also writes `.env.example` with a description and an empty value for each key the chosen providers use. You can commit this template. If your project already has an `.env.example`, `need init` keeps it and prints the key names to add. If you change providers in `need.json`, check the key names with `need doctor`. To replace both generated files, run `init` again with `--force`. It leaves `.env` alone.
+
 Keys stay in your environment, or in a `.env` file beside `need.json`. Never commit that file.
 
 ```sh
