@@ -147,7 +147,7 @@ The agent gets one short tool for each job you set up, not hundreds of endpoints
 | [`payment.link`](https://uniqueoss.com/need/services/payment-link) | Create a payment page for a customer | Paystack, Razorpay ✓, Stripe ✓ |
 | [`place.find`](https://uniqueoss.com/need/services/place-find) | Find where a named place is | OpenStreetMap Nominatim, Open-Meteo |
 | [`push.send`](https://uniqueoss.com/need/services/push-send) | Send a push notification to your own devices | Gotify, ntfy, Pushover |
-| [`sms.send`](https://uniqueoss.com/need/services/sms-send) | Send a text message to a phone | Twilio, Vonage |
+| [`sms.send`](https://uniqueoss.com/need/services/sms-send) | Send a text message to a phone | Plivo ✓, Twilio, Vonage |
 | [`text.embed`](https://uniqueoss.com/need/services/text-embed) | Turn text into vectors | Mistral, Ollama (on your computer), OpenAI |
 | [`text.generate`](https://uniqueoss.com/need/services/text-generate) | Write text with an AI model | Anthropic, DeepSeek, Google Gemini ✓, Groq, Mistral, Ollama (on your computer), OpenAI, OpenRouter |
 | [`text.translate`](https://uniqueoss.com/need/services/text-translate) | Translate text | DeepL ✓, Google Cloud Translation, LibreTranslate |
