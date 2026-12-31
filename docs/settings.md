@@ -44,3 +44,20 @@ const { need } = createNeed({ secret: async (name) => vault.read(name) });
 ```
 
 In JavaScript, Node's own `fetch` ignores `HTTPS_PROXY` unless you turn that on in Node. Python follows it.
+
+### Cancel a call (JavaScript)
+
+Pass an AbortSignal to an individual call, not to need.json:
+
+```js
+const controller = new AbortController();
+const pending = need("web.search", { query: "example" }, { signal: controller.signal });
+controller.abort();
+await pending;
+```
+
+Cancellation rejects with a NeedError whose code is `cancelled`. No further tries or
+providers are selected. A write cancelled before it is sent has outcome `not_done`;
+if it may have reached a provider, its outcome remains `unknown`. Built-in HTTP and
+local transports stop their current work. Custom transports receive the signal and
+should stop promptly, reporting whether they sent the request through TransportError.
