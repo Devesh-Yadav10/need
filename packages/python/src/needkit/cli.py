@@ -138,6 +138,12 @@ def doctor(n: Need) -> int:
                 f'add "{k}" to {m} in need.json' if m.startswith("allow.") else m if m.startswith("unknown setting ") else f"set {m}" for m in s["missing"]
             )
             print(f'          {k}: ' + ("ready" if s["ready"] else missing))
+        fields = n.registry["needs"][name]["input"]["properties"]
+        if name in n.config.get("use", {}) and any(s.get("x-alias") == "contacts" for s in fields.values()):
+            for contact, addresses in n.config.get("aliases", {}).get("contacts", {}).items():
+                for k in chosen:
+                    if k not in addresses:
+                        print(f'          warning: "{contact}" has no address for {k} in need.json')
     if bad:
         print(f"\n{bad} need(s) cannot run yet.")
     return int(bool(bad))
