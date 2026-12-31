@@ -47,9 +47,12 @@ export function loadRegistry({ config = {}, dir = process.cwd() } = {}) {
   }
   if (bundle.format !== 1) throw bad("this registry needs a newer version of Need");
   for (const folder of config.registry?.local ?? []) {
-    for (const f of readdirSync(resolve(dir, folder)).filter((x) => x.endsWith(".json")).sort()) {
+    const path = resolve(dir, folder);
+    let files;
+    try { files = readdirSync(path); } catch { throw bad(`cannot read local provider folder "${folder}"`); }
+    for (const f of files.filter((x) => x.endsWith(".json")).sort()) {
       const id = basename(f, ".json");
-      const { $schema, ...p } = readJson(resolve(dir, folder, f));
+      const { $schema, ...p } = readJson(join(path, f));
       const problems = lintProvider(id, p, bundle.needs, bundle.schemas.provider);
       if (problems.length) throw bad(`${join(folder, f)}: ${problems.join("; ")}`);
       bundle.providers[id] = p;

@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Need } from "../src/core.js";
 import { NeedError, TransportError } from "../src/errors.js";
 import { testProvider } from "../src/lint.js";
-import { bundleFolder, lintBundle } from "../src/node.js";
+import { bundleFolder, lintBundle, loadRegistry } from "../src/node.js";
 import { fileURLToPath } from "node:url";
 
 const suite = JSON.parse(readFileSync(new URL("../../../conformance/policy.json", import.meta.url), "utf8"));
@@ -60,6 +62,16 @@ for (const c of suite.status.cases) {
     assert.deepEqual(actual, c.expect);
   });
 }
+
+test("local registry: a missing folder fails, an empty one works", (t) => {
+  const { folder, missing } = suite.localRegistry;
+  const dir = mkdtempSync(join(tmpdir(), "need-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const config = { registry: { local: [folder] } };
+  assert.throws(() => loadRegistry({ config, dir }), { name: "NeedError", ...missing });
+  mkdirSync(join(dir, folder));
+  assert.deepEqual(loadRegistry({ config, dir }), loadRegistry({ dir }));
+});
 
 for (const c of suite.suggestions) {
   test(`suggestions: ${c.need}`, async () => {

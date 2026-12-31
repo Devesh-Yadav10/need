@@ -2207,6 +2207,14 @@
    }
   }
  ],
+ "localRegistry": {
+  "folder": "./custom providers",
+  "missing": {
+   "code": "bad_config",
+   "outcome": "not_done",
+   "message": "cannot read local provider folder \"./custom providers\""
+  }
+ },
  "suggestions": [
   {
    "need": "mesage.send",

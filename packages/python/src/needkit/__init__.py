@@ -56,7 +56,11 @@ def load_registry(config: dict[str, Any], folder: Path) -> dict[str, Any]:
     if bundle["format"] != 1:
         raise NeedError("bad_config", "this registry needs a newer version of Need")
     for local in config.get("registry", {}).get("local", []):
-        for file in sorted((folder / local).glob("*.json")):
+        try:
+            files = sorted(file for file in (folder / local).iterdir() if file.name.endswith(".json"))
+        except (OSError, ValueError) as e:
+            raise NeedError("bad_config", f'cannot read local provider folder "{local}"') from e
+        for file in files:
             p = _read(file)
             p.pop("$schema", None)
             problems = validate(bundle["schemas"]["provider"], p, file.stem)
