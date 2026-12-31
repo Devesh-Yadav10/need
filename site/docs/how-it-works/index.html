@@ -31,6 +31,10 @@
 <p>Give your own key when you create a payment, so that a restart of your app cannot create it twice:</p>
 <div class="tabs"><div class="code"><pre tabindex="0">await need(&quot;payment.link&quot;, { amount: 50000, currency: &quot;INR&quot;, description: &quot;Order 12&quot; }, { idempotencyKey: &quot;order-12&quot; });</pre></div></div>
 <p>This only helps with providers that support such keys. <code>need plan</code> shows whether an <code>idempotency-key</code> header is sent. <code>amount</code> is in the smallest unit, so 50000 means 500.00 INR.</p>
+<p>On the command line, pass the same non-empty key to <code>need plan</code> and <code>need call</code>. For example, preview a Stripe request without sending it.</p>
+<div class="tabs"><div class="code"><pre tabindex="0">need plan payment.link --provider stripe --idempotency-key order-12 \
+  amount=50000 currency=INR description=&quot;Order 12&quot; return_url=https://example.com/thanks</pre></div></div>
+<p>Replace <code>plan</code> with <code>call</code> to send it. Keep the key and inputs the same when retrying that order. Use a new key for a new order.</p>
 <p class="pager"><a href="https://github.com/uniqueopensource/need/edit/main/docs/how-it-works.md">Edit this page <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a><a href="/need/docs/settings">Settings <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></p></article></div>
 </main>
 <footer class="foot"><div class="wrap"><a href="https://uniqueoss.com/"><img src="/need/media/unique.png" width="480" height="145" alt="Unique home" loading="lazy"></a><nav aria-label="Footer"><a href="https://uniqueoss.com/#projects">All projects</a><a href="/need/docs">Docs</a><a href="/need/docs/security">Security</a><a href="https://github.com/uniqueopensource/need/blob/main/LICENSE">Apache 2.0</a><a href="https://github.com/uniqueopensource/need">GitHub <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a></nav><small>© Unique</small></div></footer>

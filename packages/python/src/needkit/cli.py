@@ -19,6 +19,7 @@ HELP = """need - ask for a result, not an API
   need plan <need> key=value ...     Show the request, but send nothing
   need call <need> key=value ...     Do it. Add --provider <id> to pick one
 
+Use --idempotency-key <key> with plan or call to reuse a key for the same operation.
 For long or typed values use --json '{"amount": 500}'. Add --verbose to see each attempt."""
 
 
@@ -38,6 +39,11 @@ def parse_args(argv: list[str]) -> tuple[list[str], dict[str, Any]]:
             rest.append(a)
         elif a in ("--verbose", "--help", "--version"):
             flags[a[2:]] = True
+        elif a == "--idempotency-key":
+            key = next(args, "")
+            if not key.strip() or key.startswith("--"):
+                raise usage("--idempotency-key needs a non-empty value")
+            flags["idempotency_key"] = key
         elif a in ("--json", "--provider"):
             value = next(args, None)
             if value is None:
@@ -137,8 +143,8 @@ def doctor(n: Need) -> int:
     return int(bool(bad))
 
 
-def plan(n: Need, name: str, value: dict[str, Any], provider: str | None) -> None:
-    for p in n.plan(name, value, provider=provider):
+def plan(n: Need, name: str, value: dict[str, Any], provider: str | None, key: str | None) -> None:
+    for p in n.plan(name, value, provider=provider, idempotency_key=key):
         if not p["ready"]:
             print(f'{p["provider"]}: not ready. {p["problem"]}\n')
             continue
@@ -174,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if command not in ("list", "show", "doctor", "plan", "call"):
             raise usage(f'unknown command "{command}". Run: need help')
+        if "idempotency_key" in flags and command not in ("plan", "call"):
+            raise usage("--idempotency-key is only available for plan and call")
         n = create_need(on_event=event if flags.get("verbose") and command == "call" else None)
         if command == "list":
             list_needs(n)
@@ -187,10 +195,11 @@ def main(argv: list[str] | None = None) -> int:
             name, *pairs = rest
             value = read_input(n.registry["needs"].get(name, {}), pairs, flags.get("json"))
             provider = flags.get("provider")
+            key = flags.get("idempotency_key")
             if command == "plan":
-                plan(n, name, value, provider)
+                plan(n, name, value, provider, key)
             else:
-                result = n.call(name, value, provider=provider)
+                result = n.call(name, value, provider=provider, idempotency_key=key)
                 print(json.dumps(result.output, ensure_ascii=False, indent=2))
         return 0
     except NeedError as e:

@@ -92,9 +92,11 @@ class CliTests(unittest.TestCase):
 
     def test_call(self):
         requests = []
+        keys = []
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
+                keys.append(self.headers.get("Idempotency-Key"))
                 requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
                 self.send_response(200)
                 self.end_headers()
@@ -117,6 +119,25 @@ class CliTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout), {})
         self.assertTrue(requests)
         self.assertTrue(all(r == {"channel": "C1", "text": "hello"} for r in requests))
+        self.assertTrue(all(key is None for key in keys))
+
+        # A local provider that supports idempotency, using the same loopback server.
+        provider = json.loads((ROOT / "registry/providers/mattermost.json").read_text(encoding="utf-8"))
+        provider["implements"]["message.send"]["idempotencyHeader"] = "Idempotency-Key"
+        (self.dir / "p").mkdir()
+        (self.dir / "p" / "localhook.json").write_text(json.dumps(provider), encoding="utf-8")
+        (self.dir / "need.json").write_text(json.dumps({
+            "registry": {"local": ["p"]}, "use": {"message.send": "localhook"},
+            "providers": {"localhook": {"settings": {"baseUrl": f"http://127.0.0.1:{server.server_port}"}}},
+        }), encoding="utf-8")
+        keys.clear()
+        args = ("message.send", "to=C1", "text=hello", "--idempotency-key")
+        self.assertIn("idempotency-key: order-12", self.equal_commands("plan", *args, "order-12").stdout)
+        for values in [(), ("",), ("  ",), ("--verbose",)]:
+            self.assertIn("--idempotency-key needs", self.equal_commands("call", *args, *values, status=2).stderr)
+        self.assertEqual(keys, [])
+        self.equal_commands("call", *args, "order-12")
+        self.assertEqual(keys, ["order-12"] * (2 if shutil.which("node") else 1))
 
     def test_usage(self):
         for args in [("nope",), ("plan",), ("call",), ("plan", "currency.rate", "oops"), ("list", "--unknown")]:
