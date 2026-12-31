@@ -152,7 +152,7 @@ The agent gets one short tool for each job you set up, not hundreds of endpoints
 | [`text.generate`](https://uniqueoss.com/need/services/text-generate) | Write text with an AI model | Anthropic, DeepSeek, Google Gemini ✓, Groq, Mistral, Ollama (on your computer), OpenAI, OpenRouter |
 | [`text.translate`](https://uniqueoss.com/need/services/text-translate) | Translate text | DeepL ✓, Google Cloud Translation, LibreTranslate |
 | [`weather.now`](https://uniqueoss.com/need/services/weather-now) | Get the current weather at a place | Open-Meteo, OpenWeather |
-| [`web.search`](https://uniqueoss.com/need/services/web-search) | Search the web | Brave Search, SearXNG (your own server), Serper, Tavily ✓ |
+| [`web.search`](https://uniqueoss.com/need/services/web-search) | Search the web | Brave Search, Exa ✓, SearXNG (your own server), Serper, Tavily ✓ |
 
 ✓ = docs checked
 <!-- registry:end -->
