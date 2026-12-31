@@ -142,17 +142,17 @@ The agent gets one short tool for each job you set up, not hundreds of endpoints
 |---|---|---|
 | [`currency.rate`](https://uniqueoss.com/need/services/currency-rate) | Get an exchange rate | ExchangeRate-API (open access) ✓ live, Frankfurter ✓ live |
 | [`email.send`](https://uniqueoss.com/need/services/email-send) | Send an email | Brevo, MailerSend, Mailgun, Postmark, Resend ✓, SendGrid |
-| [`issue.create`](https://uniqueoss.com/need/services/issue-create) | Open an issue or ticket | GitHub, GitLab, Linear |
+| [`issue.create`](https://uniqueoss.com/need/services/issue-create) | Open an issue or ticket | GitHub, GitLab, Jira Cloud ✓, Linear |
 | [`message.send`](https://uniqueoss.com/need/services/message-send) | Send a chat message | Discord webhook ✓, Google Chat webhook, Mattermost webhook, Slack incoming webhook, Slack, Microsoft Teams Workflows webhook ✓, Telegram bot |
 | [`payment.link`](https://uniqueoss.com/need/services/payment-link) | Create a payment page for a customer | Paystack, Razorpay ✓, Stripe ✓ |
 | [`place.find`](https://uniqueoss.com/need/services/place-find) | Find where a named place is | OpenStreetMap Nominatim, Open-Meteo |
 | [`push.send`](https://uniqueoss.com/need/services/push-send) | Send a push notification to your own devices | Gotify, ntfy, Pushover |
-| [`sms.send`](https://uniqueoss.com/need/services/sms-send) | Send a text message to a phone | Twilio, Vonage |
+| [`sms.send`](https://uniqueoss.com/need/services/sms-send) | Send a text message to a phone | Plivo ✓, Twilio, Vonage |
 | [`text.embed`](https://uniqueoss.com/need/services/text-embed) | Turn text into vectors | Mistral, Ollama (on your computer), OpenAI |
 | [`text.generate`](https://uniqueoss.com/need/services/text-generate) | Write text with an AI model | Anthropic, DeepSeek, Google Gemini ✓, Groq, Mistral, Ollama (on your computer), OpenAI, OpenRouter |
 | [`text.translate`](https://uniqueoss.com/need/services/text-translate) | Translate text | DeepL ✓, Google Cloud Translation, LibreTranslate |
 | [`weather.now`](https://uniqueoss.com/need/services/weather-now) | Get the current weather at a place | Open-Meteo, OpenWeather |
-| [`web.search`](https://uniqueoss.com/need/services/web-search) | Search the web | Brave Search, SearXNG (your own server), Serper, Tavily ✓ |
+| [`web.search`](https://uniqueoss.com/need/services/web-search) | Search the web | Brave Search, Exa ✓, SearXNG (your own server), Serper, Tavily ✓ |
 
 ✓ = docs checked
 <!-- registry:end -->

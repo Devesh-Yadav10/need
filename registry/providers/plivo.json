@@ -1,0 +1,111 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Plivo",
+  "docs": "https://docs.plivo.com/docs/messaging/api/message/send-a-message",
+  "checked": {
+    "docs": "2026-12-31"
+  },
+  "hosts": [
+    "api.plivo.com"
+  ],
+  "secrets": {
+    "PLIVO_AUTH_ID": {
+      "description": "Auth ID"
+    },
+    "PLIVO_AUTH_TOKEN": {
+      "description": "Auth token"
+    }
+  },
+  "implements": {
+    "sms.send": {
+      "request": {
+        "url": "https://api.plivo.com/v1/Account/{{secret.PLIVO_AUTH_ID}}/Message/",
+        "basic": {
+          "user": "{{secret.PLIVO_AUTH_ID}}",
+          "password": "{{secret.PLIVO_AUTH_TOKEN}}"
+        },
+        "json": {
+          "src": "{{input.from}}",
+          "dst": "{{input.to}}",
+          "text": "{{input.text}}"
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.error}}",
+            "{{body.message}}"
+          ]
+        }
+      },
+      "output": {
+        "id": "{{body.message_uuid | first}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "to": "+12025550123",
+            "from": "+12025550124",
+            "text": "Synthetic message"
+          },
+          "secrets": {
+            "PLIVO_AUTH_ID": "TEST",
+            "PLIVO_AUTH_TOKEN": "test"
+          },
+          "request": {
+            "url": "https://api.plivo.com/v1/Account/TEST/Message/",
+            "headers": {
+              "authorization": "Basic VEVTVDp0ZXN0"
+            },
+            "json": {
+              "src": "+12025550124",
+              "dst": "+12025550123",
+              "text": "Synthetic message"
+            }
+          },
+          "response": {
+            "status": 202,
+            "json": {
+              "message": "message(s) queued",
+              "message_uuid": [
+                "synthetic-id"
+              ],
+              "api_id": "synthetic-request"
+            }
+          },
+          "output": {
+            "id": "synthetic-id"
+          }
+        },
+        {
+          "input": {
+            "to": "+12025550123",
+            "from": "+12025550124",
+            "text": "Synthetic message"
+          },
+          "response": {
+            "status": 401,
+            "json": {
+              "error": "Authentication failed"
+            }
+          },
+          "error": "auth_failed"
+        },
+        {
+          "input": {
+            "to": "not-a-number",
+            "from": "+12025550124",
+            "text": "Synthetic message"
+          },
+          "response": {
+            "status": 400,
+            "json": {
+              "error": "Invalid destination"
+            }
+          },
+          "error": "rejected"
+        }
+      ]
+    }
+  }
+}

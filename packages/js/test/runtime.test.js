@@ -263,3 +263,11 @@ test("cli: money init requires explicit provider in noninteractive mode", (t) =>
   assert.equal(run(dir, "init", "--force", "payment.link").status, 2);
   assert.equal(readFileSync(path, "utf8"), previous);
 });
+
+test("jira: rejected labels and descriptions report the provider's reason", async () => {
+  for (const field of ["labels", "description"]) {
+    const message = field === "labels" ? "Labels cannot contain spaces" : "Invalid description";
+    const n = new Need({ registry, config: { use: { "issue.create": "jira" }, providers: { jira: { settings: { baseUrl: "https://example.atlassian.net" } } } }, secret: () => "synthetic", transports: { http: async () => ({ status: 400, body: { errors: { [field]: message } } }) } });
+    await assert.rejects(n.need("issue.create", { project: "DEMO", title: "Task", labels: ["two words"] }), e => code("rejected", "not_done")(e) && e.message.includes(message));
+  }
+});
