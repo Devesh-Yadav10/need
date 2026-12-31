@@ -173,13 +173,18 @@ export class Need {
     return out;
   }
 
+  async #trimmedSecret(name) {
+    const value = await this.secret(name);
+    return value ? String(value).trim() : "";
+  }
+
   /** Which providers can do a need, and what each one still lacks. */
   async status(name) {
     const out = [];
     for (const [id, p] of Object.entries(this.registry.providers)) {
       if (name ? !has(p.implements, name) : false) continue;
       const missing = [];
-      for (const [s, d] of Object.entries(p.secrets ?? {})) if (!d.optional && !(await this.secret(s))) missing.push(s);
+      for (const [s, d] of Object.entries(p.secrets ?? {})) if (!d.optional && !(await this.#trimmedSecret(s))) missing.push(s);
       const settings = this.config.providers?.[id]?.settings ?? {};
       for (const [s, d] of Object.entries(p.settings ?? {})) if (d.required && !has(settings, s)) missing.push(`setting ${s}`);
       for (const s of Object.keys(settings)) {
@@ -236,8 +241,8 @@ export class Need {
     const known = {};
     const missing = [];
     for (const [name, d] of Object.entries(this.registry.providers[id].secrets ?? {})) {
-      const v = await this.secret(name);
-      if (v) known[name] = String(v).trim();
+      const v = await this.#trimmedSecret(name);
+      if (v) known[name] = v;
       else if (!d.optional) missing.push(name);
     }
     if (missing.length) throw new NeedError("missing_secret", `${id} needs ${missing.join(" and ")}`, { need: def.id, provider: id });

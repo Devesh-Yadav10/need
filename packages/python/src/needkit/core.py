@@ -175,13 +175,17 @@ class Need:
                 out.append({"provider": pid, "ready": False, "problem": e.message, "code": e.code})
         return out
 
+    def _trimmed_secret(self, name: str) -> str:
+        value = self.secret(name)
+        return str(value).strip() if value else ""
+
     def status(self, name: str | None = None) -> list[dict[str, Any]]:
         """Which providers can do a need, and what each one still lacks."""
         out = []
         for pid, p in self.registry["providers"].items():
             if name and name not in p["implements"]:
                 continue
-            missing = [s for s, d in p.get("secrets", {}).items() if not d.get("optional") and not self.secret(s)]
+            missing = [s for s, d in p.get("secrets", {}).items() if not d.get("optional") and not self._trimmed_secret(s)]
             settings = self.config.get("providers", {}).get(pid, {}).get("settings", {})
             missing += [f"setting {s}" for s, d in p.get("settings", {}).items() if d.get("required") and s not in settings]
             for s in settings:
@@ -239,9 +243,9 @@ class Need:
         known: dict[str, str] = {}
         missing = []
         for s, d in self.registry["providers"][pid].get("secrets", {}).items():
-            v = self.secret(s)
+            v = self._trimmed_secret(s)
             if v:
-                known[s] = str(v).strip()
+                known[s] = v
             elif not d.get("optional"):
                 missing.append(s)
         if missing:

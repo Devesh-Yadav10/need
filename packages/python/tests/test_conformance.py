@@ -52,6 +52,17 @@ def test_policy(c):
         assert keys[0] == x["key"]
 
 
+@pytest.mark.parametrize("key", ["", "  \t", "test-key \n"])
+def test_trimmed_key_in_status_and_plan(key):
+    n = Need(registry=SUITE["registry"], config={"use": {"note.send": "a"}}, secret=lambda name: key)
+    status = next(p for p in n.status("note.send") if p["provider"] == "a")
+    plan = n.plan("note.send", {"text": "hi"})[0]
+    assert status["missing"] == ([] if key.strip() else ["A_KEY"])
+    assert plan["ready"] == bool(key.strip())
+    if not plan["ready"]:
+        assert plan["code"] == "missing_secret"
+
+
 @pytest.mark.parametrize("c", SUITE["status"]["cases"], ids=lambda c: c["name"])
 def test_status(c):
     n = Need(registry={**SUITE["registry"], "providers": SUITE["status"]["providers"]}, config=c["config"])
