@@ -6,7 +6,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 
-from needkit import Need, NeedError, TransportError
+from needkit import Need, NeedError, TransportError, load_registry
 
 ROOT = Path(__file__).parents[3]
 SUITE = json.loads((ROOT / "conformance/policy.json").read_text("utf-8"))
@@ -68,6 +68,17 @@ def test_status(c):
     n = Need(registry={**SUITE["registry"], "providers": SUITE["status"]["providers"]}, config=c["config"])
     actual = {p["provider"]: {"ready": p["ready"], "missing": p["missing"]} for p in n.status(c.get("need"))}
     assert actual == c["expect"]
+
+
+def test_local_registry_folder(tmp_path):
+    case = SUITE["localRegistry"]
+    config = {"registry": {"local": [case["folder"]]}}
+    with pytest.raises(NeedError) as e:
+        load_registry(config, tmp_path)
+    assert {"code": e.value.code, "outcome": e.value.outcome, "message": e.value.message} == case["missing"]
+
+    (tmp_path / case["folder"]).mkdir()
+    assert load_registry(config, tmp_path) == load_registry({}, tmp_path)
 
 
 @pytest.mark.parametrize("c", SUITE["suggestions"], ids=lambda c: c["need"])
