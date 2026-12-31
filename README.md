@@ -180,9 +180,10 @@ It does not replace APIs or MCP. It sits on top of them. It covers the common pa
 Made by [UniqueOSS](https://uniqueoss.com/), which builds open-source tools for developers. See [all projects](https://uniqueoss.com/#projects). Apache-2.0.
 
 <!-- CONTRIBUTORS:START -->
-<h2>Contributors <a href="https://github.com/uniqueopensource/need/graphs/contributors"><img src=".github/contributors/count.svg" alt="3" height="20" align="top"/></a></h2>
+<h2>Contributors <a href="https://github.com/uniqueopensource/need/graphs/contributors"><img src=".github/contributors/count.svg" alt="4" height="20" align="top"/></a></h2>
 <p>
   <a href="https://github.com/KPhanindraReddy" title="KPhanindraReddy"><img src=".github/contributors/kphanindrareddy.svg" width="40" height="40" alt="KPhanindraReddy"/></a>
+  <a href="https://github.com/Fr0styBox" title="Fr0styBox"><img src=".github/contributors/fr0stybox.svg" width="40" height="40" alt="Fr0styBox"/></a>
   <a href="https://github.com/Devesh-Yadav10" title="Devesh-Yadav10"><img src=".github/contributors/devesh-yadav10.svg" width="40" height="40" alt="Devesh-Yadav10"/></a>
   <a href="https://github.com/durgeshmatam" title="durgeshmatam"><img src=".github/contributors/durgeshmatam.svg" width="40" height="40" alt="durgeshmatam"/></a>
 </p>
