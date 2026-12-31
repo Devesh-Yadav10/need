@@ -1,0 +1,358 @@
+[
+  {
+    "title": "Doctor says a provider is ready although a setting is misspelled",
+    "body": "Write `\"domian\"` next to the correct `domain` in the Mailgun settings of `need.json`. `need doctor` says `mailgun: ready`, but every call fails with `mailgun has no setting \"domian\"`.\n\nThe check for unknown settings runs only when a request is built.\n\n**Where to look**\n\n- `packages/js/src/core.js`\n- `packages/python/src/needkit/core.py`\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n\n**Done when**\n\n- [ ] `need doctor` names the wrong setting and does not call the provider ready\n- [ ] A setting that is close to a real one is suggested\n- [ ] `status()` reports it too, so other programs can see it\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "javascript",
+      "python",
+      "cli"
+    ]
+  },
+  {
+    "title": "Add Mailjet as a provider for email.send",
+    "body": "Mailjet is a common email service in Europe. Its Send API takes a key and a secret as basic authentication and a list called `Messages`.\n\nA provider is one JSON file, so you do not need to know the code. `brevo.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/brevo.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] Several recipients, `cc`, `reply_to`, text and HTML work\n- [ ] A message that Mailjet refuses inside a normal reply is reported as an error\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ]
+  },
+  {
+    "title": "A key made of spaces counts as ready and is sent empty",
+    "body": "With `RESEND_API_KEY=\"   \"`, `need doctor` says `resend: ready`, and the request goes out with `authorization: Bearer` and nothing after it. The provider then answers with a message about a wrong key, which hides the real reason.\n\n`status()` looks at the value before the spaces are removed, and `call()` removes them afterwards.\n\n**Where to look**\n\n- `packages/js/src/core.js`\n- `packages/python/src/needkit/core.py`\n\n**Done when**\n\n- [ ] A key that is empty or only spaces is reported as missing by `doctor`, `plan` and `call`\n- [ ] A key with a space or line break at the end still works\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "good first issue",
+      "javascript",
+      "python"
+    ]
+  },
+  {
+    "title": "Add an option for the idempotency key to need call",
+    "body": "The guide says to give your own key when you create a payment, so that a restart cannot create it twice. In code that is `idempotencyKey`. The command line has no such option, so `need call payment.link` from a script makes a new key each time.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n- `docs/how-it-works.md`\n\n**Done when**\n\n- [ ] `need call payment.link --idempotency-key order-12 ...` sends that key\n- [ ] `need plan` shows it\n- [ ] An empty key gives a clear message\n- [ ] The help text and the guide mention it\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "javascript",
+      "python"
+    ]
+  },
+  {
+    "title": "need call crashes when --json is not an object",
+    "body": "`need plan currency.rate --json null from=USD` ends with `TypeError: Cannot set properties of null` and a list of code lines. `--json 5` does the same. The Python command answers `--json must be an object`.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/js/test/runtime.test.js`\n\n**Done when**\n\n- [ ] `null`, numbers, text and lists give the same message as in Python, and exit code 2\n- [ ] `--json '{}'` together with `key=value` still works\n- [ ] A test covers these values\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "good first issue",
+      "javascript",
+      "cli"
+    ]
+  },
+  {
+    "title": "Say when an AI answer was cut off",
+    "body": "When a model reaches `max_tokens`, the provider returns half an answer and says so, for example with `finish_reason: \"length\"`. `text.generate` drops this, so a program cannot tell a finished answer from one that stops in the middle of a sentence.\n\n**Where to look**\n\n- `registry/needs/text.generate.json`\n- `registry/providers/openai.json`\n- `registry/providers/anthropic.json`\n- `registry/providers/gemini.json`\n\n**Done when**\n\n- [ ] The output has an optional field that says whether the answer is complete or was cut off\n- [ ] Every provider file that gets this from its service fills it in\n- [ ] A provider that does not say leaves the field out\n- [ ] Provider tests cover both cases, and the types and docs are built again\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "javascript",
+      "python",
+      "ai"
+    ]
+  },
+  {
+    "title": "Python reads the whole output of a program before it checks the size",
+    "body": "A provider can run a program, and `maxBytes` limits its output to 5 MB. In Python, `exec_transport` first collects everything and then looks at the size. A program that writes 600 MB took about 1.2 GB of memory before it was refused. The JavaScript version stops early and stays below 50 MB.\n\n**Where to look**\n\n- `packages/python/src/needkit/transports.py`\n- `packages/python/tests/test_runtime.py`\n\n**Done when**\n\n- [ ] The program is stopped soon after the limit is passed\n- [ ] The error is the same as today\n- [ ] The time limit still works, also for a program that writes nothing\n- [ ] It works on Windows, macOS and Linux\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "good first issue",
+      "python",
+      "performance"
+    ]
+  },
+  {
+    "title": "Add Zulip as a provider for message.send",
+    "body": "Zulip is an open-source team chat that many projects host themselves. A bot sends messages with its email address and key as basic authentication.\n\nA provider is one JSON file, so you do not need to know the code. `telegram.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/telegram.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The server address is a setting, as in `gotify.json`\n- [ ] It is clear in the file how `to` names a channel and a topic, or a person\n- [ ] A refused message is reported as an error\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ]
+  },
+  {
+    "title": "Check contact names in need.json for providers that do not exist",
+    "body": "Under `aliases.contacts`, `\"Ravi\": { \"slak\": \"U1\" }` is accepted. `need doctor` says that Slack is ready, but a message to Ravi fails with `\"Ravi\" has no address for slack`. Every other place in `need.json` refuses a provider that does not exist.\n\n**Where to look**\n\n- `packages/js/src/core.js`\n- `packages/python/src/needkit/core.py`\n- `docs/settings.md`\n\n**Done when**\n\n- [ ] An unknown provider under `aliases` is refused, and the message names the entry\n- [ ] A provider from a folder in `registry.local` is accepted\n- [ ] `doctor` says when a contact has no address for a provider in `use`\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "javascript",
+      "python",
+      "cli"
+    ]
+  },
+  {
+    "title": "Let need init write a list of the keys you need",
+    "body": "`need init email.send` creates `need.json`, but not the names of the keys. You then run `need doctor` and copy each name by hand.\n\nA file called `.env.example` with one empty line per key would save this step, and it can be committed safely.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] `.env.example` holds the keys of the chosen providers, with their description as a comment\n- [ ] An existing `.env.example` is never replaced without `--force`\n- [ ] `.env` itself is never touched\n- [ ] The guide shows the new step, and a test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "javascript",
+      "cli"
+    ]
+  },
+  {
+    "title": "A missing provider folder crashes in JavaScript and is ignored in Python",
+    "body": "Set `\"registry\": { \"local\": [\"./nope\"] }` in `need.json`, where the folder does not exist. `need list` in JavaScript ends with `ENOENT` and a list of code lines. Python says nothing and goes on without your providers.\n\n**Where to look**\n\n- `packages/js/src/node.js`\n- `packages/python/src/needkit/__init__.py`\n\n**Done when**\n\n- [ ] Both give a `bad_config` error that names the folder\n- [ ] A folder that exists but is empty is fine\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "good first issue",
+      "javascript",
+      "python"
+    ]
+  },
+  {
+    "title": "Add Microsoft Translator as a provider for text.translate",
+    "body": "Azure AI Translator has a free monthly amount and covers many languages that DeepL does not. The key goes into the `Ocp-Apim-Subscription-Key` header, and the region is needed for some accounts.\n\nA provider is one JSON file, so you do not need to know the code. `deepl.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/deepl.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The region is an optional setting\n- [ ] The detected language is returned when `from` is left out\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ]
+  },
+  {
+    "title": "Load a long value from a file on the command line",
+    "body": "To send an email with a longer text, you have to put all of it on the command line. Line breaks and quotes work differently in Bash and PowerShell, so this is hard to get right.\n\nMany tools read a file with `text=@mail.txt`, and standard input with `text=@-`.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n\n**Done when**\n\n- [ ] `text=@mail.txt` and `text=@-` work for `plan` and `call`\n- [ ] A text that really starts with `@`, such as `to=@channel`, can still be sent, and the help text says how\n- [ ] A missing file gives a clear message\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "javascript",
+      "python",
+      "cli"
+    ]
+  },
+  {
+    "title": "Python accepts provider files that JavaScript refuses",
+    "body": "For files in `registry.local`, JavaScript runs all checks from `lint.js`. Python checks only the shape of the file and the names of the needs. A mistake such as `{{input.txet}}` is therefore refused in JavaScript, but in Python the text is dropped from the request in silence.\n\nSilent loss is what the checks are there to prevent.\n\n**Where to look**\n\n- `packages/js/src/lint.js`\n- `packages/python/src/needkit/__init__.py`\n- `conformance/parity.mjs`\n\n**Done when**\n\n- [ ] Python finds an unknown input, secret or setting, and an input that is never used\n- [ ] The messages are the same in both languages\n- [ ] The files in `registry/providers` still pass\n- [ ] Tests cover each kind of mistake\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "python",
+      "testing"
+    ]
+  },
+  {
+    "title": "Add the need init command to Python",
+    "body": "The Python package has `list`, `show`, `doctor`, `plan` and `call`. To create `need.json`, a Python user still needs Node.js.\n\n**Where to look**\n\n- `packages/python/src/needkit/cli.py`\n- `packages/js/bin/need.js`\n- `docs/start.md`\n- `packages/python/tests/test_cli.py`\n\n**Done when**\n\n- [ ] `need init message.send email.send` writes the same file as the JavaScript command\n- [ ] A payment need asks for a provider, or stops with a message in a script\n- [ ] An existing file is replaced only with `--force`\n- [ ] The guide and the help text are updated\n- [ ] Tests cover these cases\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "python",
+      "cli"
+    ]
+  },
+  {
+    "title": "Add Voyage AI as a provider for text.embed",
+    "body": "Voyage AI makes models that turn text into vectors for search. Its API is close to the one from Mistral.\n\nA provider is one JSON file, so you do not need to know the code. `mistral.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/mistral.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The model is a setting with a sensible default\n- [ ] The vectors come back in the same order as the texts\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ]
+  },
+  {
+    "title": "Stop a Slack text from alerting everyone by accident",
+    "body": "Slack reads `<!channel>` and `<!everyone>` inside a text as an alert to all members. If an app passes on text from a visitor, that visitor can alert a whole company. The Discord file already prevents this with `allowed_mentions`.\n\nSlack asks senders to replace `&`, `<` and `>` in text that is not meant as formatting. This would also turn off links written as `<https://...>`, so please describe your idea here before you write the code.\n\n**Where to look**\n\n- `registry/providers/slack.json`\n- `registry/providers/slack-webhook.json`\n- `docs/provider-format.md`\n\n**Done when**\n\n- [ ] A text with `<!channel>` arrives as plain text by default\n- [ ] It is documented how to send a link or a mention on purpose, or that this is not possible\n- [ ] Both Slack files behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "security",
+      "json",
+      "api"
+    ]
+  },
+  {
+    "title": "Suggest settings while you edit need.json",
+    "body": "Editors such as VS Code can suggest names and mark mistakes when a JSON file starts with `$schema`. Need has a schema for `need.json`, but it is not on the website, and `need init` does not mention it.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `registry/schema/config.schema.json`\n- `scripts/build-site.mjs`\n\n**Done when**\n\n- [ ] The schema can be opened at a fixed address on the website\n- [ ] `need init` writes that address into the new file\n- [ ] VS Code suggests the settings and marks an unknown one\n- [ ] Older files without `$schema` still work\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "javascript",
+      "json"
+    ]
+  },
+  {
+    "title": "Remove a package file that does not belong to Need",
+    "body": "`packages/js/nothing-0.0.3-py2.py3-none-any.whl` is an empty Python package from 2015. Nothing uses it, and it is not part of the npm package. It was probably added by accident, and it can worry people who check the repository.\n\n**Where to look**\n\n- `packages/js`\n\n**Done when**\n\n- [ ] The file is removed\n- [ ] `npm pack --dry-run` in `packages/js` lists the same files as before\n- [ ] A rule in `.gitignore` keeps `*.whl` files out\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "good first issue",
+      "javascript",
+      "no code"
+    ]
+  },
+  {
+    "title": "Send the idempotency key in the request body",
+    "body": "A provider file can send the idempotency key only in a header. Some services, such as Square, want it as a field in the JSON body. They cannot be added with safe retries today.\n\n**Where to look**\n\n- `packages/js/src/core.js`\n- `packages/python/src/needkit/core.py`\n- `packages/js/src/lint.js`\n- `registry/schema/provider.schema.json`\n- `docs/provider-format.md`\n\n**Done when**\n\n- [ ] A template can use the key, for example as `{{idempotencyKey}}`\n- [ ] Need knows that such a provider may be asked again with the same key\n- [ ] A read never gets a key\n- [ ] The check refuses a file that uses it wrongly\n- [ ] Tests in both languages and in `conformance/policy.json` cover a retry\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "javascript",
+      "python",
+      "payments"
+    ]
+  },
+  {
+    "title": "Read .env values that span several lines",
+    "body": "A private key in a `.env` file often has several lines between quotes. Need reads each line alone, so the value becomes `\"-----BEGIN PRIVATE KEY-----` with a quote in front, and the rest is lost. There is no message.\n\n**Where to look**\n\n- `packages/js/src/node.js`\n- `packages/python/src/needkit/__init__.py`\n\n**Done when**\n\n- [ ] A quoted value may go over several lines\n- [ ] A quote that is never closed gives a clear error with the line number, but never shows the value\n- [ ] Comments and one-line values work as before\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "javascript",
+      "python"
+    ]
+  },
+  {
+    "title": "Add WeatherAPI.com as a provider for weather.now",
+    "body": "WeatherAPI.com has a free plan and gives the current weather for a pair of coordinates.\n\nA provider is one JSON file, so you do not need to know the code. `openweather.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/openweather.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] Wind is turned into metres per second, or left out if that is not possible in a provider file\n- [ ] A wrong key is reported as `auth_failed`\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ]
+  },
+  {
+    "title": "Show how to get the key for a provider",
+    "body": "`need show email.send` lists the names of the keys, but not where they come from. The provider files already hold a description of each key and a link to the documentation.\n\n`need show resend` could print them.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n\n**Done when**\n\n- [ ] `need show <provider>` prints its needs, keys with descriptions, settings and the link\n- [ ] Inputs that the provider cannot use are listed\n- [ ] `need show <need>` works as before\n- [ ] A name that is neither gives a suggestion\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "javascript",
+      "python"
+    ]
+  },
+  {
+    "title": "Doctor misses wrong names under defaults",
+    "body": "`\"defaults\": { \"message.send\": { \"txt\": \"hi\" } }` is accepted, and `need doctor` says that everything is ready. Every call then fails with `txt is not a known field`, also when the caller did nothing wrong.\n\n**Where to look**\n\n- `packages/js/src/core.js`\n- `packages/python/src/needkit/core.py`\n\n**Done when**\n\n- [ ] An unknown field under `defaults` is refused when `need.json` is read\n- [ ] The message names the need and the field\n- [ ] A default with the wrong type is found too\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "good first issue",
+      "javascript",
+      "python"
+    ]
+  },
+  {
+    "title": "Warn when .env could be committed to Git",
+    "body": "The guide says never to commit `.env`, but nothing checks it. People find out when the key is already on GitHub.\n\n`need doctor` could look whether Git ignores the file.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] `doctor` warns if `.env` is tracked by Git or not ignored, and says what to do\n- [ ] There is no warning without a `.env` file, without Git or outside a Git folder\n- [ ] The warning does not change the exit code\n- [ ] No key is ever printed\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "security",
+      "javascript",
+      "python"
+    ]
+  },
+  {
+    "title": "Try the email providers with real test accounts",
+    "body": "The provider files are tested with recorded replies. For email, nobody has yet confirmed that a real request works. If you have an account with Brevo, MailerSend, Mailgun, Postmark, Resend or SendGrid, you can help without writing code.\n\nSend one test email to yourself, as described in the contributing guide. One provider per pull request is enough.\n\n**Where to look**\n\n- `CONTRIBUTING.md`\n- `registry/providers`\n\n**Done when**\n\n- [ ] The date is added under `checked.live` in the provider file\n- [ ] If something did not work, there is an issue that says what happened\n- [ ] No key, address or full reply is shared\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "documentation",
+      "good first issue",
+      "testing",
+      "no code"
+    ]
+  },
+  {
+    "title": "Add need check to Python",
+    "body": "Someone who writes a provider file with Python needs Node.js to check it. The tests inside the files already run in Python as part of the test suite, so a large part of the work exists.\n\n**Where to look**\n\n- `packages/python/src/needkit/cli.py`\n- `packages/js/src/lint.js`\n- `packages/python/tests/test_conformance.py`\n\n**Done when**\n\n- [ ] `need check my-provider.json` checks the file and runs its tests without the network\n- [ ] It gives the same result as JavaScript for every file in `registry/providers`\n- [ ] The exit code is 1 when there is a problem\n- [ ] The contributing guide shows both ways\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "python",
+      "cli",
+      "testing"
+    ]
+  },
+  {
+    "title": "Add Photon as a provider for place.find",
+    "body": "Photon finds places with OpenStreetMap data. It is open source, needs no key and can run on your own server. It answers with GeoJSON, where the longitude comes first.\n\nA provider is one JSON file, so you do not need to know the code. `nominatim.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/nominatim.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] Latitude and longitude are not mixed up, and a test proves it\n- [ ] The server address is a setting, so people can use their own\n- [ ] A place that is not found gives a clear error\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ]
+  },
+  {
+    "title": "Add async methods to the Python Need class",
+    "body": "`aneed()` works in async code, but only with the shared settings from `need.json`. If you make your own `Need` with `create_need()`, for example with keys from a vault, there is no async way to call it, and no async `call` that also returns the provider and the attempts.\n\n**Where to look**\n\n- `packages/python/src/needkit/__init__.py`\n- `packages/python/src/needkit/core.py`\n\n**Done when**\n\n- [ ] `Need` has async versions of `call` and `plan`\n- [ ] They do not block other tasks while waiting\n- [ ] `aneed()` works as before\n- [ ] Types are complete, so `mypy` passes\n- [ ] Tests run two calls at the same time\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "python",
+      "async"
+    ]
+  },
+  {
+    "title": "Add an example for FastAPI",
+    "body": "The examples show a script, but not a web app. A small FastAPI app that sends an order message would show how to handle the three outcomes in a real request: not done, unclear and done.\n\n**Where to look**\n\n- `examples`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] The example runs with one command and needs no account, for example with a small local provider\n- [ ] An unclear result is shown to the user and not sent again\n- [ ] It has fewer than 60 lines, and a short text explains it\n- [ ] The guide links to it\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "documentation",
+      "good first issue",
+      "python",
+      "fastapi"
+    ]
+  }
+]
