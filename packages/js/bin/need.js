@@ -97,7 +97,9 @@ const commands = {
     for (const [k, p] of Object.entries(reg.providers)) if (p.implements[id]) out(`  ${k.padEnd(18)}${[...Object.entries(p.secrets ?? {}).filter(([, s]) => !s.optional).map(([s]) => s), ...Object.entries(p.settings ?? {}).filter(([, s]) => s.required).map(([s]) => `setting ${s}`)].join(", ") || "no key needed"}`);
   },
   async init({ rest, flags }) {
-    for (const file of ["need.json", ".env.example"]) {
+    // Keep an existing project template by default and list the keys to add.
+    const keep = !flags.force && Boolean(lstatSync(".env.example", { throwIfNoEntry: false }));
+    for (const file of keep ? ["need.json"] : ["need.json", ".env.example"]) {
       const current = lstatSync(file, { throwIfNoEntry: false });
       if (!current) continue;
       if (!flags.force) throw usage(`${file} already exists. Add --force to replace it`);
@@ -141,8 +143,9 @@ const commands = {
       `# ${description.replace(/[\r\n]+/g, " ")}\n${key}=\n`).join("\n");
     const flag = flags.force ? "w" : "wx";
     writeFileSync("need.json", `${JSON.stringify({ use }, null, 2)}\n`, { flag });
-    writeFileSync(".env.example", example, { flag });
-    out(`Created need.json and .env.example for ${Object.keys(use).join(", ")}.\nEdit the provider names if you like, put keys in .env, then run: need doctor`);
+    if (!keep) writeFileSync(".env.example", example, { flag });
+    if (keep && keys.size) out(`Kept your .env.example. Add these keys to it: ${[...keys.keys()].join(", ")}`);
+    out(`Created need.json${keep ? "" : " and .env.example"} for ${Object.keys(use).join(", ")}.\nEdit the provider names if you like, put keys in .env, then run: need doctor`);
   },
   async doctor({ flags }) {
     const { path } = loadConfig();

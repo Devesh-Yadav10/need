@@ -38,7 +38,7 @@
 }</pre></div></div>
 <p>Ravi has a different address on each service. The alias keeps both, so your code only says &quot;Ravi&quot;. A service that has no address for him is skipped.</p>
 <h2 id="add-your-keys">Add your keys</h2>
-<p><code>need init</code> also writes <code>.env.example</code> with a description and an empty value for each key the chosen providers use. You can commit this template. If you change providers in <code>need.json</code>, check the key names with <code>need doctor</code>. To replace both generated files, run <code>init</code> again with <code>--force</code>. It leaves <code>.env</code> alone.</p>
+<p><code>need init</code> also writes <code>.env.example</code> with a description and an empty value for each key the chosen providers use. You can commit this template. If your project already has an <code>.env.example</code>, <code>need init</code> keeps it and prints the key names to add. If you change providers in <code>need.json</code>, check the key names with <code>need doctor</code>. To replace both generated files, run <code>init</code> again with <code>--force</code>. It leaves <code>.env</code> alone.</p>
 <p>Keys stay in your environment, or in a <code>.env</code> file beside <code>need.json</code>. Never commit that file.</p>
 <div class="tabs"><div class="code"><pre tabindex="0">SLACK_BOT_TOKEN=your-token
 TELEGRAM_BOT_TOKEN=your-token</pre></div></div>

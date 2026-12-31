@@ -316,9 +316,12 @@ test("cli: init writes empty keys for the final provider selection and leaves .e
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const example = join(dir, ".env.example");
   writeFileSync(example, "KEEP=\n");
-  assert.equal(run(dir, "init", "email.send").status, 2);
+  const kept = run(dir, "init", "email.send");
+  assert.equal(kept.status, 0, kept.stderr);
+  assert.match(kept.stdout, /Kept your \.env\.example.*BREVO_API_KEY/);
+  assert.ok(!kept.stdout.includes("private-value"));
   assert.equal(readFileSync(example, "utf8"), "KEEP=\n");
-  assert.equal(existsSync(join(dir, "need.json")), false);
+  assert.equal(existsSync(join(dir, "need.json")), true);
   const result = run(dir, "init", "--force", "text.generate=openai", "text.embed=openai", "payment.link=stripe");
   assert.equal(result.status, 0, result.stderr);
   const text = readFileSync(example, "utf8");
