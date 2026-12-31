@@ -58,6 +58,19 @@ class CliTests(unittest.TestCase):
         self.assertIn('"text":"a=b"', result.stdout)
         self.equal_commands("plan", "message.send", "--json", '{"to":"C1","text":"hello"}', "--provider", "slack")
 
+    def test_doctor_unknown_provider_settings(self):
+        config = {"use": {"email.send": "mailgun"},
+                  "providers": {"mailgun": {"settings": {"domain": "example.com", "domian": "not-a-secret"}}}}
+        path = self.dir / "need.json"
+        path.write_text(json.dumps(config), encoding="utf-8")
+        (self.dir / ".env").write_text("MAILGUN_API_KEY=fake-secret\n", encoding="utf-8")
+        bad = self.equal_commands("doctor", status=1)
+        self.assertIn('mailgun: unknown setting "domian". Did you mean domain?', bad.stdout)
+        self.assertNotIn("not-a-secret", bad.stdout)
+        del config["providers"]["mailgun"]["settings"]["domian"]
+        path.write_text(json.dumps(config), encoding="utf-8")
+        self.assertIn("mailgun: ready", self.equal_commands("doctor").stdout)
+
     def test_doctor_local_permission(self):
         config = {"use": {"message.send": "mine"}, "registry": {"local": ["p"]}}
         (self.dir / "p").mkdir()

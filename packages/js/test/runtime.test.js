@@ -227,6 +227,22 @@ test("cli: list and doctor support JSON without exposing secrets", () => {
   assert.match(run(d, "--help").stdout, /--format json/);
 });
 
+test("doctor: unknown provider settings prevent readiness", () => {
+  const config = { use: { "email.send": "mailgun" }, providers: { mailgun: { settings: { domain: "example.com", domian: "not-a-secret" } } } };
+  const d = folder(config);
+  writeFileSync(join(d, ".env"), "MAILGUN_API_KEY=fake-secret\n");
+  const bad = run(d, "doctor");
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /mailgun: unknown setting "domian"\. Did you mean domain\?/);
+  assert.ok(!bad.stdout.includes("not-a-secret"));
+  const json = run(d, "doctor", "--format", "json");
+  assert.equal(json.status, 1);
+  assert.deepEqual(JSON.parse(json.stdout).needs[0].providers.find((p) => p.provider === "mailgun"), { provider: "mailgun", ready: false, missing: ['unknown setting "domian". Did you mean domain?'] });
+  assert.ok(!json.stdout.includes("not-a-secret"));
+  delete config.providers.mailgun.settings.domian;
+  writeFileSync(join(d, "need.json"), JSON.stringify(config));
+  assert.match(run(d, "doctor").stdout, /mailgun: ready/);
+});
 test("doctor: local program requires explicit permission", () => {
   const config = { use: { "message.send": "mine" }, registry: { local: ["p"] } };
   const d = folder(config); mkdirSync(join(d, "p"));

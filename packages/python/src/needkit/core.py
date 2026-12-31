@@ -45,7 +45,7 @@ def _bad(m: str) -> NeedError:
     return NeedError("bad_config", m)
 
 
-def _suggest_needs(name: str, names: list[str]) -> list[str]:
+def _suggest_needs(name: str, names: list[str], same_namespace: bool = True) -> list[str]:
     # Rank nearby names by edit distance, falling back to the same namespace.
     ranked: list[tuple[int, str]] = []
     for candidate in names:
@@ -60,7 +60,7 @@ def _suggest_needs(name: str, names: list[str]) -> list[str]:
         distance = row[-1]
         if distance <= 2:
             ranked.append((distance, candidate))
-    if not ranked:
+    if not ranked and same_namespace:
         return sorted(n for n in names if n.split(".")[0] == name.split(".")[0])[:3]
     return [candidate for _, candidate in sorted(ranked)[:3]]
 
@@ -184,6 +184,10 @@ class Need:
             missing = [s for s, d in p.get("secrets", {}).items() if not d.get("optional") and not self.secret(s)]
             settings = self.config.get("providers", {}).get(pid, {}).get("settings", {})
             missing += [f"setting {s}" for s, d in p.get("settings", {}).items() if d.get("required") and s not in settings]
+            for s in settings:
+                if s not in p.get("settings", {}):
+                    near = _suggest_needs(s, list(p.get("settings", {})), False)
+                    missing.append(f'unknown setting "{s}"' + (f". Did you mean {' or '.join(near)}?" if near else ""))
             kinds = dict.fromkeys("exec" if "exec" in how["request"] else "mcp" if "mcp" in how["request"] else "http" for need, how in p["implements"].items() if not name or name == need)
             missing += [f"allow.{kind}" for kind in kinds if kind != "http" and pid not in self.config.get("allow", {}).get(kind, [])]
             out.append({"provider": pid, "needs": list(p["implements"]), "ready": not missing, "missing": missing, "keyless": all(d.get("optional") for d in p.get("secrets", {}).values())})

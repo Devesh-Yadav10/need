@@ -33,7 +33,7 @@ async function untilAbort(signal, run, details, outcome) {
 }
 
 // Rank nearby need names by edit distance; do not suggest unrelated names.
-function suggestNeeds(name, names) {
+function suggestNeeds(name, names, sameNamespace = true) {
   const query = Array.from(String(name));
   const ranked = [];
   for (const name of names) {
@@ -50,7 +50,7 @@ function suggestNeeds(name, names) {
     const distance = row[target.length];
     if (distance <= 2) ranked.push({ name, distance });
   }
-  if (!ranked.length) return names.filter((n) => n.split(".")[0] === String(name).split(".")[0]).sort().slice(0, 3);
+  if (!ranked.length && sameNamespace) return names.filter((n) => n.split(".")[0] === String(name).split(".")[0]).sort().slice(0, 3);
   return ranked.sort((a, b) => a.distance - b.distance || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).slice(0, 3).map((r) => r.name);
 }
 
@@ -182,6 +182,11 @@ export class Need {
       for (const [s, d] of Object.entries(p.secrets ?? {})) if (!d.optional && !(await this.secret(s))) missing.push(s);
       const settings = this.config.providers?.[id]?.settings ?? {};
       for (const [s, d] of Object.entries(p.settings ?? {})) if (d.required && !has(settings, s)) missing.push(`setting ${s}`);
+      for (const s of Object.keys(settings)) {
+        if (has(p.settings, s)) continue;
+        const near = suggestNeeds(s, Object.keys(p.settings ?? {}), false);
+        missing.push(`unknown setting "${s}"${near.length ? `. Did you mean ${near.join(" or ")}?` : ""}`);
+      }
       const kinds = new Set(Object.entries(p.implements).filter(([need]) => !name || name === need).map(([, how]) => how.request.exec ? "exec" : how.request.mcp ? "mcp" : "http"));
       for (const kind of kinds) if (kind !== "http" && !(this.config.allow?.[kind] ?? []).includes(id)) missing.push(`allow.${kind}`);
       out.push({ provider: id, needs: Object.keys(p.implements), ready: missing.length === 0, missing, keyless: !Object.values(p.secrets ?? {}).some((d) => !d.optional) });

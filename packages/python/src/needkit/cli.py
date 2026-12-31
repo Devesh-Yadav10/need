@@ -129,7 +129,7 @@ def doctor(n: Need) -> int:
         for k in chosen:
             s = all_status[k]
             missing = " and ".join(
-                f'add "{k}" to {m} in need.json' if m.startswith("allow.") else f"set {m}" for m in s["missing"]
+                f'add "{k}" to {m} in need.json' if m.startswith("allow.") else m if m.startswith("unknown setting ") else f"set {m}" for m in s["missing"]
             )
             print(f'          {k}: ' + ("ready" if s["ready"] else missing))
     if bad:

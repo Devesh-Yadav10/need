@@ -142,7 +142,7 @@ const commands = {
         continue;
       }
       out(`${ready.length ? "ok     " : "missing"} ${id}`);
-      for (const c of chosen) { const s = all.find((p) => p.provider === c); if (s && !s.ready) out(`          ${c}: ${s.missing.map((m) => m.startsWith("allow.") ? `add "${c}" to ${m} in need.json` : `set ${m}`).join(" and ")}`); else out(`          ${c}: ready`); }
+      for (const c of chosen) { const s = all.find((p) => p.provider === c); if (s && !s.ready) out(`          ${c}: ${s.missing.map((m) => m.startsWith("allow.") ? `add "${c}" to ${m} in need.json` : m.startsWith("unknown setting ") ? m : `set ${m}`).join(" and ")}`); else out(`          ${c}: ready`); }
     }
     if (json) out(JSON.stringify({ configured: Boolean(path), missing: bad, needs }, null, 2));
     if (bad) { if (!json) out(`\n${bad} need(s) cannot run yet.`); process.exitCode = 1; }

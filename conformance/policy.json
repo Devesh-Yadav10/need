@@ -563,6 +563,12 @@
        "url": "https://example.com"
       }
      }
+    },
+    "settings": {
+     "domain": {
+      "description": "Sending domain",
+      "default": "example.com"
+     }
     }
    }
   },
@@ -643,6 +649,39 @@
      "remote": {
       "ready": true,
       "missing": []
+     }
+    }
+   },
+   {
+    "name": "unknown provider settings prevent readiness",
+    "config": {
+     "providers": {
+      "remote": {
+       "settings": {
+        "domain": "example.com",
+        "domian": "ignored",
+        "unrelated": "ignored"
+       }
+      }
+     },
+     "allow": {
+      "exec": [
+       "local"
+      ]
+     }
+    },
+    "need": "note.send",
+    "expect": {
+     "local": {
+      "ready": true,
+      "missing": []
+     },
+     "remote": {
+      "ready": false,
+      "missing": [
+       "unknown setting \"domian\". Did you mean domain?",
+       "unknown setting \"unrelated\""
+      ]
      }
     }
    }
