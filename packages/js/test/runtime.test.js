@@ -192,6 +192,41 @@ test("cli: init, doctor, plan and check", () => {
   s.implements["message.send"].request.json.text = "{{input.to}}"; writeFileSync(file, JSON.stringify(s));
   const bad = run(d, "check", file); assert.equal(bad.status, 1); assert.match(bad.stdout, /never uses the input "text"/);
 });
+test("cli: list and doctor support JSON without exposing secrets", () => {
+  const d = folder({ use: { "message.send": "slack" } });
+  const missing = run(d, "doctor", "--format", "json");
+  assert.equal(missing.status, 1);
+  assert.equal(run(d, "doctor").status, missing.status);
+  assert.equal(run(d, "doctor", "--format", "text").stdout, run(d, "doctor").stdout);
+  const report = JSON.parse(missing.stdout);
+  assert.equal(report.configured, true);
+  assert.equal(report.missing, 1);
+  assert.equal(report.needs[0].need, "message.send");
+  assert.equal(report.needs[0].ready, false);
+  assert.deepEqual(report.needs[0].chosen, ["slack"]);
+  assert.deepEqual(report.needs[0].providers.find((p) => p.provider === "slack"), { provider: "slack", ready: false, missing: ["SLACK_BOT_TOKEN"] });
+  writeFileSync(join(d, ".env"), "SLACK_BOT_TOKEN=fake-token-123456\n");
+  const ready = run(d, "doctor", "--format", "json");
+  assert.equal(ready.status, 0);
+  assert.equal(JSON.parse(ready.stdout).needs[0].ready, true);
+  assert.equal(JSON.parse(ready.stdout).missing, 0);
+  const listed = run(d, "list", "--format", "json");
+  assert.equal(listed.status, 0);
+  const needs = JSON.parse(listed.stdout).needs;
+  assert.equal(needs.length, Object.keys(registry.needs).length);
+  const message = needs.find((n) => n.need === "message.send");
+  assert.deepEqual(message.providers.find((p) => p.provider === "slack"), { provider: "slack", ready: true, missing: [] });
+  for (const r of [ready, listed]) assert.ok(!r.stdout.includes("fake-token-123456"));
+  const unconfigured = run(folder(), "doctor", "--format", "json");
+  assert.equal(unconfigured.status, 0);
+  assert.equal(JSON.parse(unconfigured.stdout).configured, false);
+  assert.equal(JSON.parse(unconfigured.stdout).needs.length, needs.length);
+  assert.equal(run(d, "doctor", "--format", "xml").status, 2);
+  assert.equal(run(d, "list", "--format").status, 2);
+  assert.equal(run(d, "plan", "message.send", "--format", "json").status, 2);
+  assert.match(run(d, "--help").stdout, /--format json/);
+});
+
 test("doctor: unknown provider settings prevent readiness", () => {
   const config = { use: { "email.send": "mailgun" }, providers: { mailgun: { settings: { domain: "example.com", domian: "not-a-secret" } } } };
   const d = folder(config);
@@ -200,6 +235,10 @@ test("doctor: unknown provider settings prevent readiness", () => {
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /mailgun: unknown setting "domian"\. Did you mean domain\?/);
   assert.ok(!bad.stdout.includes("not-a-secret"));
+  const json = run(d, "doctor", "--format", "json");
+  assert.equal(json.status, 1);
+  assert.deepEqual(JSON.parse(json.stdout).needs[0].providers.find((p) => p.provider === "mailgun"), { provider: "mailgun", ready: false, missing: ['unknown setting "domian". Did you mean domain?'] });
+  assert.ok(!json.stdout.includes("not-a-secret"));
   delete config.providers.mailgun.settings.domian;
   writeFileSync(join(d, "need.json"), JSON.stringify(config));
   assert.match(run(d, "doctor").stdout, /mailgun: ready/);
@@ -274,6 +313,64 @@ test("cli: money init requires explicit provider in noninteractive mode", (t) =>
   const previous = readFileSync(path, "utf8");
   assert.equal(run(dir, "init", "--force", "payment.link").status, 2);
   assert.equal(readFileSync(path, "utf8"), previous);
+});
+
+test("cancel: pre-aborted call does not look up credentials or send", async () => {
+  const n = new Need({ registry, secret: () => assert.fail("credentials looked up"), transports: { http: () => assert.fail("sent") } });
+  const signal = AbortSignal.abort();
+  await assert.rejects(n.need("message.send", hi, { signal }), code("cancelled", "not_done"));
+});
+test("cancel: while waiting for credentials", async () => {
+  const ctl = new AbortController();
+  const n = new Need({ registry, config: { use: { "message.send": "slack" } }, secret: () => { ctl.abort(); return new Promise(() => {}); }, transports: { http: () => assert.fail("sent") } });
+  await assert.rejects(n.need("message.send", hi, { signal: ctl.signal }), code("cancelled", "not_done"));
+});
+test("cancel: sent writes remain unknown and do not fail over", async (t) => {
+  const ctl = new AbortController();
+  let received = 0;
+  const url = await server(t, () => { received++; ctl.abort(); });
+  const n = new Need({ registry, config: { use: { "message.send": ["mattermost", "slack"] }, providers: { mattermost: { settings: { baseUrl: url } } }, policy: { retries: 5, onUncertain: "failover" } }, secret: () => "hook-secret" });
+  await assert.rejects(n.need("message.send", hi, { signal: ctl.signal }), code("cancelled", "unknown"));
+  assert.equal(received, 1);
+});
+test("cancel: no retry after cancelling a retry wait", async () => {
+  const ctl = new AbortController();
+  let received = 0;
+  const n = new Need({ registry, config: { use: { "web.search": ["brave", "tavily"] } }, secret: () => "key", wait: () => { ctl.abort(); return new Promise(() => {}); }, transports: { http: async () => { received++; return { status: 429, text: "" }; } } });
+  await assert.rejects(n.need("web.search", { query: "x" }, { signal: ctl.signal }), code("cancelled", "not_done"));
+  assert.equal(received, 1);
+});
+test("cancel: a running local program is stopped", async (t) => {
+  const ctl = new AbortController();
+  const d = folder();
+  t.after(() => rmSync(d, { recursive: true, force: true }));
+  const marker = join(d, "started");
+  const request = { exec: { command: [process.execPath, "-e", "require('fs').writeFileSync(process.argv[1], String(process.pid)); setInterval(()=>{}, 1000)", marker] } };
+  const pending = mine(request).need("message.send", { text: "x" }, { signal: ctl.signal });
+  const rejected = assert.rejects(pending, code("cancelled", "unknown"));
+  for (let i = 0; i < 200 && !existsSync(marker); i++) await new Promise(r => setTimeout(r, 10));
+  assert.ok(existsSync(marker));
+  const pid = Number(readFileSync(marker, "utf8"));
+  ctl.abort();
+  await rejected;
+  for (let i = 0; i < 100; i++) {
+    try { process.kill(pid, 0); } catch (err) { assert.equal(err.code, "ESRCH"); return; }
+    await new Promise(r => setTimeout(r, 10));
+  }
+  assert.fail("child still running");
+});
+test("cancel: a previous uncertain write stays unknown when a later provider is cancelled before sending", async () => {
+  const ctl = new AbortController();
+  let requests = 0;
+  const n = new Need({ registry, config: { use: { "message.send": ["slack", "mattermost"] }, policy: { retries: 0, onUncertain: "failover" } }, secret: (name) => {
+    if (name.includes("MATTERMOST")) { ctl.abort(); return new Promise(() => {}); }
+    return "key";
+  }, transports: { http: async () => { requests++; return { status: 500, text: "" }; } } });
+  const error = await n.need("message.send", hi, { signal: ctl.signal }).catch(e => e);
+  assert.equal(error.code, "cancelled");
+  assert.equal(error.outcome, "unknown");
+  assert.equal(error.provider, "slack");
+  assert.equal(requests, 1);
 });
 
 test("jira: rejected labels and descriptions report the provider's reason", async () => {

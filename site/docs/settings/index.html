@@ -30,6 +30,13 @@
 <div class="tabs"><div class="code"><pre tabindex="0">import { createNeed } from &quot;@uniqueoss/needkit&quot;;
 const { need } = createNeed({ secret: async (name) =&gt; vault.read(name) });</pre></div></div>
 <p>In JavaScript, Node's own <code>fetch</code> ignores <code>HTTPS_PROXY</code> unless you turn that on in Node. Python follows it.</p>
+<h3 id="cancel-a-call-javascript">Cancel a call (JavaScript)</h3>
+<p>Pass an AbortSignal to an individual call, not to need.json:</p>
+<div class="tabs"><div class="code"><pre tabindex="0">const controller = new AbortController();
+const pending = need(&quot;web.search&quot;, { query: &quot;example&quot; }, { signal: controller.signal });
+controller.abort();
+await pending;</pre></div></div>
+<p>Cancellation rejects with a NeedError whose code is <code>cancelled</code>. No further tries or providers are selected. A write cancelled before it is sent has outcome <code>not_done</code>; if it may have reached a provider, its outcome remains <code>unknown</code>. Built-in HTTP and local transports stop their current work. Custom transports receive the signal and should stop promptly, reporting whether they sent the request through TransportError.</p>
 <p class="pager"><a href="https://github.com/uniqueopensource/need/edit/main/docs/settings.md">Edit this page <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a><a href="/need/docs/ai-agents">AI agents <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></p></article></div>
 </main>
 <footer class="foot"><div class="wrap"><a href="https://uniqueoss.com/"><img src="/need/media/unique.png" width="480" height="145" alt="Unique home" loading="lazy"></a><nav aria-label="Footer"><a href="https://uniqueoss.com/#projects">All projects</a><a href="/need/docs">Docs</a><a href="/need/docs/security">Security</a><a href="https://github.com/uniqueopensource/need/blob/main/LICENSE">Apache 2.0</a><a href="https://github.com/uniqueopensource/need">GitHub <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a></nav><small>© Unique</small></div></footer>

@@ -27,6 +27,7 @@ Registry
   need keygen <file>                 Make a signing key
   need sign <bundle> <key file>      Sign a registry bundle
 
+Use --format json with list or doctor for machine-readable status.
 For long or typed values use --json '{"amount": 500}'. Add --verbose to see each attempt.`;
 
 const out = (s = "") => process.stdout.write(`${s}\n`);
@@ -41,7 +42,7 @@ function parseArgs(argv) {
     if (!a.startsWith("--")) { rest.push(a); continue; }
     const name = a.slice(2);
     if (["verbose", "allow-money", "help", "version", "force"].includes(name)) flags[name] = true;
-    else if (["json", "provider"].includes(name)) { if (argv[i + 1] === undefined) throw usage(`${a} needs a value`); flags[name] = argv[++i]; }
+    else if (["json", "provider", "format"].includes(name)) { if (argv[i + 1] === undefined) throw usage(`${a} needs a value`); flags[name] = argv[++i]; }
     else throw usage(`unknown option ${a}`);
   }
   return { flags, rest };
@@ -65,7 +66,17 @@ function readInput(def, pairs, json) {
 
 const commands = {
   async demo() { const { runDemo } = await import("../src/demo.js"); await runDemo({ registry: loadRegistry() }); },
-  async list() {
+  async list({ flags }) {
+    if (flags.format === "json") {
+      const n = createNeed();
+      const needs = [];
+      for (const [need, definition] of Object.entries(n.registry.needs)) {
+        const providers = (await n.status(need)).map(({ provider, ready, missing }) => ({ provider, ready, missing }));
+        needs.push({ need, title: definition.title, ready: providers.some((p) => p.ready), providers });
+      }
+      out(JSON.stringify({ needs }, null, 2));
+      return;
+    }
     const reg = loadRegistry(loadConfig());
     const w = Math.max(...Object.keys(reg.needs).map((n) => n.length));
     for (const [id, d] of Object.entries(reg.needs)) out(`${id.padEnd(w)}  ${d.title}\n${" ".repeat(w)}  ${Object.entries(reg.providers).filter(([, p]) => p.implements[id]).map(([k]) => k).join(", ")}`);
@@ -115,20 +126,26 @@ const commands = {
     writeFileSync("need.json", `${JSON.stringify({ use }, null, 2)}\n`);
     out(`Created need.json for ${Object.keys(use).join(", ")}.\nEdit the provider names if you like, put keys in .env, then run: need doctor`);
   },
-  async doctor() {
+  async doctor({ flags }) {
     const { path } = loadConfig();
     const n = createNeed();
-    out(path ? `Using ${path}` : "There is no need.json here, so Need picks providers that are ready");
+    const json = flags.format === "json", needs = [];
+    if (!json) out(path ? `Using ${path}` : "There is no need.json here, so Need picks providers that are ready");
     let bad = 0;
     for (const id of path ? Object.keys(n.config.use ?? {}) : Object.keys(n.registry.needs)) {
       const all = await n.status(id);
       const chosen = n.config.use?.[id] ? [].concat(n.config.use[id]) : all.filter((p) => p.ready).map((p) => p.provider);
       const ready = chosen.filter((c) => all.find((p) => p.provider === c)?.ready);
       if (path && !ready.length) bad++;
+      if (json) {
+        needs.push({ need: id, ready: ready.length > 0, chosen, providers: all.map(({ provider, ready, missing }) => ({ provider, ready, missing })) });
+        continue;
+      }
       out(`${ready.length ? "ok     " : "missing"} ${id}`);
       for (const c of chosen) { const s = all.find((p) => p.provider === c); if (s && !s.ready) out(`          ${c}: ${s.missing.map((m) => m.startsWith("allow.") ? `add "${c}" to ${m} in need.json` : m.startsWith("unknown setting ") ? m : `set ${m}`).join(" and ")}`); else out(`          ${c}: ready`); }
     }
-    if (bad) { out(`\n${bad} need(s) cannot run yet.`); process.exitCode = 1; }
+    if (json) out(JSON.stringify({ configured: Boolean(path), missing: bad, needs }, null, 2));
+    if (bad) { if (!json) out(`\n${bad} need(s) cannot run yet.`); process.exitCode = 1; }
   },
   async plan({ rest: [id, ...pairs], flags }) {
     if (!id) throw usage("usage: need plan <need> key=value ...");
@@ -184,7 +201,12 @@ try {
   if (!name || name === "help" || name === "--help" || name === "-h" || args.flags.help) out(HELP);
   else if (name === "--version" || name === "version") out(version);
   else if (!Object.prototype.hasOwnProperty.call(commands, name)) throw usage(`unknown command "${name}". Run: need help`);
-  else await commands[name](args);
+  else {
+    if (args.flags.format !== undefined && (!["list", "doctor"].includes(name) || !["json", "text"].includes(args.flags.format))) {
+      throw usage("--format must be json or text, and is only available for list and doctor");
+    }
+    await commands[name](args);
+  }
 } catch (e) {
   if (!(e instanceof NeedError)) throw e;
   process.stderr.write(`need: ${e.message}\n`);
