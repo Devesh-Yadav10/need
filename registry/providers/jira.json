@@ -1,0 +1,197 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Jira Cloud",
+  "docs": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-post",
+  "checked": {
+    "docs": "2026-12-31"
+  },
+  "settings": {
+    "baseUrl": {
+      "description": "Jira Cloud site, such as https://example.atlassian.net",
+      "url": true,
+      "required": true
+    },
+    "issueType": {
+      "description": "Issue type name configured for the project",
+      "default": "Task"
+    }
+  },
+  "secrets": {
+    "JIRA_EMAIL": {
+      "description": "Atlassian account email"
+    },
+    "JIRA_API_TOKEN": {
+      "description": "API token"
+    }
+  },
+  "implements": {
+    "issue.create": {
+      "request": {
+        "url": "{{settings.baseUrl}}/rest/api/3/issue",
+        "basic": {
+          "user": "{{secret.JIRA_EMAIL}}",
+          "password": "{{secret.JIRA_API_TOKEN}}"
+        },
+        "json": {
+          "fields": {
+            "project": {
+              "key": "{{input.project}}"
+            },
+            "summary": "{{input.title}}",
+            "issuetype": {
+              "name": "{{settings.issueType}}"
+            },
+            "description": {
+              "$if": "input.body",
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "{{input.body}}"
+                    }
+                  ]
+                }
+              ]
+            },
+            "labels": "{{input.labels}}"
+          }
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.errorMessages | first}}",
+            "{{body.errors.summary}}",
+            "{{body.errors.issuetype}}",
+            "{{body.errors.project}}"
+          ]
+        }
+      },
+      "output": {
+        "id": "{{body.key}}",
+        "url": "{{settings.baseUrl}}/browse/{{body.key}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "baseUrl": "https://example.atlassian.net",
+            "issueType": "Bug"
+          },
+          "secrets": {
+            "JIRA_EMAIL": "user@example.com",
+            "JIRA_API_TOKEN": "synthetic"
+          },
+          "input": {
+            "project": "DEMO",
+            "title": "Bug",
+            "body": "Broken",
+            "labels": [
+              "test",
+              "p1"
+            ]
+          },
+          "request": {
+            "url": "https://example.atlassian.net/rest/api/3/issue",
+            "json": {
+              "fields": {
+                "project": {
+                  "key": "DEMO"
+                },
+                "summary": "Bug",
+                "issuetype": {
+                  "name": "Bug"
+                },
+                "description": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Broken"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "labels": [
+                  "test",
+                  "p1"
+                ]
+              }
+            }
+          },
+          "response": {
+            "status": 201,
+            "json": {
+              "id": "10000",
+              "key": "DEMO-1",
+              "self": "https://example.atlassian.net/rest/api/3/issue/10000"
+            }
+          },
+          "output": {
+            "id": "DEMO-1",
+            "url": "https://example.atlassian.net/browse/DEMO-1"
+          }
+        },
+        {
+          "settings": {
+            "baseUrl": "https://example.atlassian.net"
+          },
+          "input": {
+            "project": "DEMO",
+            "title": "Task title"
+          },
+          "request": {
+            "url": "https://example.atlassian.net/rest/api/3/issue",
+            "json": {
+              "fields": {
+                "project": {
+                  "key": "DEMO"
+                },
+                "summary": "Task title",
+                "issuetype": {
+                  "name": "Task"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 201,
+            "json": {
+              "key": "DEMO-2"
+            }
+          },
+          "output": {
+            "id": "DEMO-2",
+            "url": "https://example.atlassian.net/browse/DEMO-2"
+          }
+        },
+        {
+          "settings": {
+            "baseUrl": "https://example.atlassian.net"
+          },
+          "input": {
+            "project": "DEMO",
+            "title": "Task"
+          },
+          "response": {
+            "status": 400,
+            "json": {
+              "errors": {
+                "project": "Invalid project"
+              }
+            }
+          },
+          "error": "rejected"
+        }
+      ]
+    }
+  }
+}
