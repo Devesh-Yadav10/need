@@ -180,7 +180,7 @@ It does not replace APIs or MCP. It sits on top of them. It covers the common pa
 Made by [UniqueOSS](https://uniqueoss.com/), which builds open-source tools for developers. See [all projects](https://uniqueoss.com/#projects). Apache-2.0.
 
 <!-- CONTRIBUTORS:START -->
-<h2>Contributors <a href="https://github.com/uniqueopensource/need/graphs/contributors"><img src=".github/contributors/count.svg" alt="7" height="20" align="top"/></a></h2>
+<h2>Contributors <a href="https://github.com/uniqueopensource/need/graphs/contributors"><img src=".github/contributors/count.svg" alt="8" height="20" align="top"/></a></h2>
 <p>
   <a href="https://github.com/KPhanindraReddy" title="KPhanindraReddy"><img src=".github/contributors/kphanindrareddy.svg" width="40" height="40" alt="KPhanindraReddy"/></a>
   <a href="https://github.com/Devesh-Yadav10" title="Devesh-Yadav10"><img src=".github/contributors/devesh-yadav10.svg" width="40" height="40" alt="Devesh-Yadav10"/></a>
@@ -188,6 +188,7 @@ Made by [UniqueOSS](https://uniqueoss.com/), which builds open-source tools for 
   <a href="https://github.com/jamalstingray" title="jamalstingray"><img src=".github/contributors/jamalstingray.svg" width="40" height="40" alt="jamalstingray"/></a>
   <a href="https://github.com/durgeshmatam" title="durgeshmatam"><img src=".github/contributors/durgeshmatam.svg" width="40" height="40" alt="durgeshmatam"/></a>
   <a href="https://github.com/claude" title="claude"><img src=".github/contributors/claude.svg" width="40" height="40" alt="claude"/></a>
+  <a href="https://github.com/Enrilefty" title="Enrilefty"><img src=".github/contributors/enrilefty.svg" width="40" height="40" alt="Enrilefty"/></a>
   <a href="https://github.com/Lazorisnotgood" title="Lazorisnotgood"><img src=".github/contributors/lazorisnotgood.svg" width="40" height="40" alt="Lazorisnotgood"/></a>
 </p>
 <!-- CONTRIBUTORS:END -->
