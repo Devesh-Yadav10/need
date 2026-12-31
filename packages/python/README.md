@@ -141,7 +141,7 @@ The agent gets one short tool for each job you set up, not hundreds of endpoints
 | Need | | Providers |
 |---|---|---|
 | [`currency.rate`](https://uniqueoss.com/need/services/currency-rate) | Get an exchange rate | ExchangeRate-API (open access) ✓ live, Frankfurter ✓ live |
-| [`email.send`](https://uniqueoss.com/need/services/email-send) | Send an email | Brevo, Mailgun, Postmark, Resend ✓, SendGrid |
+| [`email.send`](https://uniqueoss.com/need/services/email-send) | Send an email | Brevo, MailerSend, Mailgun, Postmark, Resend ✓, SendGrid |
 | [`issue.create`](https://uniqueoss.com/need/services/issue-create) | Open an issue or ticket | GitHub, GitLab, Linear |
 | [`message.send`](https://uniqueoss.com/need/services/message-send) | Send a chat message | Discord webhook ✓, Google Chat webhook, Mattermost webhook, Slack incoming webhook, Slack, Telegram bot |
 | [`payment.link`](https://uniqueoss.com/need/services/payment-link) | Create a payment page for a customer | Paystack, Razorpay ✓, Stripe ✓ |
