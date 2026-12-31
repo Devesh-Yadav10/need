@@ -9,6 +9,7 @@ const POLICY_KEYS = new Set(Object.keys(DEFAULTS));
 const CONFIG_KEYS = new Set(["$schema", "use", "defaults", "providers", "aliases", "policy", "allow", "registry"]);
 const CALL_KEYS = new Set(["provider", "idempotencyKey", "signal", ...POLICY_KEYS]);
 const TRANSIENT = new Set(["timeout", "network", "provider_error", "rate_limited"]);
+const healthKey = (provider, need) => JSON.stringify([provider, need]);
 const HINT = {
   auth_failed: "check the key and its permissions",
   rate_limited: "the provider's rate limit was reached",
@@ -125,7 +126,7 @@ export class Need {
     const attempts = [];
     const key = options.idempotencyKey ?? (def.effect === "read" ? undefined : globalThis.crypto.randomUUID());
     let last, unclear;
-    const usable = candidates.filter((id) => !this.#isOpen(id));
+    const usable = candidates.filter((id) => !this.#isOpen(healthKey(id, def.id)));
     for (const id of usable.length ? usable : candidates) {
       try {
         const output = await this.#tryProvider(def, id, value, { policy, key, attempts, signal });
@@ -349,6 +350,7 @@ export class Need {
       if (err instanceof NeedError) this.#record(attempts, { need: def.id, provider: id, code: err.code, durationMs: 0 });
       throw err;
     }
+    const health = healthKey(id, def.id);
     let maybeDone = false;
     for (let n = 0; ; n++) {
       const t0 = this.now();
@@ -357,7 +359,7 @@ export class Need {
         checkAbort(signal, details, maybeDone ? "unknown" : "not_done");
         const output = await this.#once(def, built, policy, details, signal);
         this.#record(attempts, { need: def.id, provider: id, code: "ok", durationMs: this.now() - t0 });
-        this.health.delete(id);
+        this.health.delete(health);
         return output;
       } catch (err) {
         if (!(err instanceof NeedError)) throw err;
@@ -365,7 +367,7 @@ export class Need {
         if (def.effect === "read") failure.outcome = "not_done"; // asking twice changes nothing
       }
       this.#record(attempts, { need: def.id, provider: id, code: failure.code, status: failure.status, durationMs: this.now() - t0 });
-      if (TRANSIENT.has(failure.code)) this.#fail(id, policy);
+      if (TRANSIENT.has(failure.code)) this.#fail(health, policy);
       if (failure.outcome === "unknown") maybeDone = true;
       // One unclear attempt stays unclear, even when a later attempt is plainly refused.
       if (maybeDone && failure.outcome === "not_done") failure.outcome = "unknown";
@@ -445,11 +447,11 @@ export class Need {
     attempts.push(rest);
     try { this.onEvent?.({ type: "attempt", ...a }); } catch { /* a broken listener must not change the result */ }
   }
-  #isOpen(id) { return (this.health.get(id)?.until ?? 0) > this.now(); }
-  #fail(id, policy) {
-    const h = this.health.get(id) ?? { count: 0, until: 0 };
+  #isOpen(key) { return (this.health.get(key)?.until ?? 0) > this.now(); }
+  #fail(key, policy) {
+    const h = this.health.get(key) ?? { count: 0, until: 0 };
     h.count++;
     if (h.count >= policy.breakerFailures) h.until = this.now() + policy.breakerMs;
-    this.health.set(id, h);
+    this.health.set(key, h);
   }
 }

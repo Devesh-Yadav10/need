@@ -52,6 +52,20 @@ def test_policy(c):
         assert keys[0] == x["key"]
 
 
+def test_breaker_is_per_provider_and_job():
+    case = SUITE["breaker"]
+
+    def http(**req):
+        if req["url"] == case["failing"]:
+            return {"status": 500, "headers": {}, "text": "{}"}
+        return {"status": 200, "headers": {}, "text": json.dumps({"ok": True, "id": "1"})}
+
+    n = Need(registry=SUITE["registry"], config=case["config"], secret=SUITE["secrets"].get, transports={"http": http}, now=lambda: 0)
+    for call in case["calls"]:
+        result = n.call(call["need"], {"text": "hi"})
+        assert [a["provider"] for a in result.attempts] == call["providers"]
+
+
 @pytest.mark.parametrize("key", ["", "  \t", "test-key \n"])
 def test_trimmed_key_in_status_and_plan(key):
     n = Need(registry=SUITE["registry"], config={"use": {"note.send": "a"}}, secret=lambda name: key)

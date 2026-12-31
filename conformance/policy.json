@@ -2207,6 +2207,24 @@
    }
   }
  ],
+ "breaker": {
+  "config": {
+   "use": {
+    "fact.get": ["a", "b"],
+    "note.send": ["a", "b"]
+   },
+   "policy": { "retries": 0, "breakerFailures": 2 }
+  },
+  "failing": "https://a.dev/fact.get",
+  "calls": [
+   { "need": "fact.get", "providers": ["a", "b"] },
+   { "need": "note.send", "providers": ["a"] },
+   { "need": "fact.get", "providers": ["a", "b"] },
+   { "need": "fact.get", "providers": ["b"] },
+   { "need": "note.send", "providers": ["a"] },
+   { "need": "fact.get", "providers": ["b"] }
+  ]
+ },
  "localRegistry": {
   "folder": "./custom providers",
   "missing": {

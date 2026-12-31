@@ -26,7 +26,7 @@ One unclear attempt keeps the whole call unclear, even when a later attempt is p
 
 ## Retries
 
-Need tries the same provider again up to twice after a short wait, but only when that is safe. It obeys `Retry-After`, up to 10 seconds. After five failures in a row, a provider is passed over for 30 seconds if another one can do the job.
+Need tries the same provider again up to twice after a short wait, but only when that is safe. It obeys `Retry-After`, up to 10 seconds. After five failures in a row on the same job, Need passes over that provider for 30 seconds if another one can do the job. Each job has its own count. For example, failures on `text.embed` leave `text.generate` available, and a successful generation does not clear the embedding failures.
 
 ## Payments
 

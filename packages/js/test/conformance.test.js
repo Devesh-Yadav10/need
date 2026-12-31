@@ -44,6 +44,18 @@ for (const c of suite.cases) {
   });
 }
 
+test("breaker: a success on another job neither resets nor shares the failure count", async () => {
+  const { config, failing, calls } = suite.breaker;
+  const http = async ({ url }) => url === failing
+    ? { status: 500, headers: {}, text: "{}" }
+    : { status: 200, headers: {}, text: JSON.stringify({ ok: true, id: "1" }) };
+  const n = new Need({ registry: suite.registry, config, secret: (s) => suite.secrets[s], transports: { http }, now: () => 0 });
+  for (const { need, providers } of calls) {
+    const result = await n.call(need, { text: "hi" });
+    assert.deepEqual(result.attempts.map((a) => a.provider), providers, need);
+  }
+});
+
 test("status and plan use the trimmed key", async () => {
   for (const key of ["", "  \t", "test-key \n"]) {
     const n = new Need({ registry: suite.registry, config: { use: { "note.send": "a" } }, secret: async () => key });

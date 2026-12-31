@@ -29,7 +29,7 @@ An alias value of `true` means "this provider posts to one fixed place, and that
 | `retries` | 2 | Extra tries with the same provider |
 | `maxRetryAfterMs` | 10000 | A longer wait goes to the next provider instead |
 | `maxBytes` | 5000000 | Largest reply |
-| `breakerFailures`, `breakerMs` | 5, 30000 | When to pass over a failing provider, and for how long |
+| `breakerFailures`, `breakerMs` | 5, 30000 | When to pass over a failing provider for a particular job, and for how long |
 | `onUncertain` | `"stop"` | `"failover"` tries the next provider after an unclear write. **It can send twice.** Money ignores it |
 
 You can set any of these for one call: `need(name, input, { timeoutMs: 5000 })`, or `need(name, input, timeout_ms=5000)` in Python.
