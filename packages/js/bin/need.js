@@ -51,7 +51,10 @@ function parseArgs(argv) {
 /** Read key=value pairs, using the need's own types. */
 function readInput(def, pairs, json) {
   let input = {};
-  if (json) { try { input = JSON.parse(json); } catch (e) { throw usage(`--json is not valid JSON: ${e.message}`); } }
+  if (json) {
+    try { input = JSON.parse(json); } catch (e) { throw usage(`--json is not valid JSON: ${e.message}`); }
+    if (input === null || typeof input !== "object" || Array.isArray(input)) throw usage("--json must be an object");
+  }
   for (const p of pairs) {
     const i = p.indexOf("=");
     if (i < 1) throw usage(`"${p}" must look like key=value`);

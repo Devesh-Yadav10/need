@@ -192,6 +192,22 @@ test("cli: init, doctor, plan and check", () => {
   s.implements["message.send"].request.json.text = "{{input.to}}"; writeFileSync(file, JSON.stringify(s));
   const bad = run(d, "check", file); assert.equal(bad.status, 1); assert.match(bad.stdout, /never uses the input "text"/);
 });
+test("cli: --json must be an object before key=value pairs are added", () => {
+  const d = folder();
+  for (const json of ["null", "0", "5", '"text"', "[]", "false"]) {
+    const bad = run(d, "plan", "currency.rate", "--json", json, "from=USD");
+    assert.equal(bad.status, 2, json);
+    assert.equal(bad.stderr.trim(), "need: --json must be an object");
+  }
+  const empty = run(d, "plan", "currency.rate", "--json", "", "from=USD");
+  const omitted = run(d, "plan", "currency.rate", "from=USD");
+  assert.equal(empty.status, omitted.status);
+  assert.equal(empty.stderr, omitted.stderr);
+  const ok = run(d, "plan", "currency.rate", "--json", "{}", "from=USD", "to=EUR");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /USD\/EUR/);
+});
+
 test("cli: list and doctor support JSON without exposing secrets", () => {
   const d = folder({ use: { "message.send": "slack" } });
   const missing = run(d, "doctor", "--format", "json");
