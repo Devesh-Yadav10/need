@@ -28,6 +28,7 @@
 <h2 id="choose-your-services">Choose your services</h2>
 <p>Create <code>need.json</code> for the jobs you want:</p>
 <div class="tabs"><div class="code"><pre tabindex="0">npx @uniqueoss/needkit init message.send</pre></div></div>
+<p>For a money-moving need, choose a provider explicitly: <code>npx @uniqueoss/needkit init payment.link=stripe</code>. Running <code>init payment.link</code> in an interactive terminal lists the providers and asks you to choose; in scripts it requires the explicit form and creates no file otherwise.</p>
 <p>Then put your services in it, best first. This one tries Slack, then Telegram:</p>
 <div class="tabs"><div class="code"><pre tabindex="0">{
   &quot;use&quot;: { &quot;message.send&quot;: [&quot;slack&quot;, &quot;telegram&quot;] },

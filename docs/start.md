@@ -30,6 +30,8 @@ Create `need.json` for the jobs you want:
 npx @uniqueoss/needkit init message.send
 ```
 
+For a money-moving need, choose a provider explicitly: `npx @uniqueoss/needkit init payment.link=stripe`. Running `init payment.link` in an interactive terminal lists the providers and asks you to choose; in scripts it requires the explicit form and creates no file otherwise.
+
 Then put your services in it, best first. This one tries Slack, then Telegram:
 
 ```json

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
 import { basename, join } from "node:path";
 import { createNeed, loadConfig, loadRegistry, updateRegistry, newKeys, signBytes, readJson } from "../src/node.js";
 import { lintProvider, testProvider } from "../src/lint.js";
@@ -10,7 +11,7 @@ const HELP = `need ${version} - ask for a result, not an API
 
 Use it
   need demo                          Watch a failover on this computer. No account needed
-  need init [need ...]               Create need.json
+  need init [need[=provider] ...]               Create need.json
   need list                          Show every need and its providers
   need show <need>                   Show the inputs and outputs of a need
   need doctor                        Check need.json and show what is missing
@@ -84,11 +85,33 @@ const commands = {
   async init({ rest, flags }) {
     if (existsSync("need.json") && !flags.force) throw usage("need.json already exists. Add --force to replace it");
     const reg = loadRegistry();
-    for (const id of rest) if (!reg.needs[id]) throw usage(`there is no need called "${id}". Run: need list`);
-    const use = Object.fromEntries((rest.length ? rest : ["currency.rate", "weather.now"]).map((id) => {
+    const choices = [];
+    for (const spec of rest.length ? rest : ["currency.rate", "weather.now"]) {
+      const [id, provider, ...extra] = spec.split("=");
+      if (!Object.hasOwn(reg.needs, id)) throw usage(`there is no need called "${id}". Run: need list`);
       const all = Object.entries(reg.providers).filter(([, p]) => p.implements[id]).map(([k]) => k);
-      return [id, reg.needs[id].effect === "money" ? all[0] : all.slice(0, 2)];
-    }));
+      if (extra.length || (provider !== undefined && !all.includes(provider))) {
+        throw usage(`choose a provider for ${id}: ${all.join(", ")}. Use: need init ${id}=<provider>`);
+      }
+      if (provider !== undefined) {
+        choices.push([id, reg.needs[id].effect === "money" ? provider : [provider]]);
+      } else if (reg.needs[id].effect === "money") {
+        const help = `choose a provider for ${id}: ${all.join(", ")}. Use: need init ${id}=<provider>`;
+        if (!process.stdin.isTTY || !process.stdout.isTTY || !all.length) throw usage(help);
+        const rl = createInterface({ input: process.stdin, output: process.stdout });
+        let answer;
+        try {
+          answer = (await rl.question(`${help}\nProvider: `)).trim();
+        } finally {
+          rl.close();
+        }
+        if (!all.includes(answer)) throw usage(help);
+        choices.push([id, answer]);
+      } else {
+        choices.push([id, all.slice(0, 2)]);
+      }
+    }
+    const use = Object.fromEntries(choices);
     writeFileSync("need.json", `${JSON.stringify({ use }, null, 2)}\n`);
     out(`Created need.json for ${Object.keys(use).join(", ")}.\nEdit the provider names if you like, put keys in .env, then run: need doctor`);
   },
