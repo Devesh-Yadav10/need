@@ -70,6 +70,14 @@ export function checkConfig(config, registry) {
     if (registry.needs[name].effect === "money" && list.length > 1) bad(`"${name}" moves money, so need.json must name exactly one provider for it`);
   }
   for (const id of Object.keys(config.providers ?? {})) if (!has(registry.providers, id)) bad(`need.json configures "${id}", which is not a known provider`);
+  for (const [group, entries] of Object.entries(config.aliases ?? {})) {
+    if (!entries || typeof entries !== "object" || Array.isArray(entries)) bad(`need.json aliases.${group} must be an object`);
+    for (const [name, addresses] of Object.entries(entries)) {
+      const entry = `need.json aliases.${group}.${name}`;
+      if (!addresses || typeof addresses !== "object" || Array.isArray(addresses)) bad(`${entry} must be an object`);
+      for (const id of Object.keys(addresses)) if (!has(registry.providers, id)) bad(`${entry} uses "${id}", which is not a known provider`);
+    }
+  }
   for (const id of Object.keys(config.defaults ?? {})) if (!has(registry.needs, id)) bad(`need.json sets defaults for "${id}", which is not a known need`);
 }
 

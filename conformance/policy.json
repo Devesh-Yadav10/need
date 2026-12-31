@@ -1762,6 +1762,20 @@
    }
   },
   {
+   "name": "alias: reject an unknown provider before sending",
+   "need": "note.send",
+   "config": {
+    "use": { "note.send": "a" },
+    "aliases": { "contacts": { "Ravi": { "aa": "private-address" } } }
+   },
+   "input": { "to": "Ravi", "text": "hi" },
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": { "code": "bad_config", "outcome": "not_done", "lacks": "private-address" }
+   }
+  },
+  {
    "name": "alias: the name becomes each provider's own address",
    "need": "note.send",
    "config": {

@@ -164,12 +164,19 @@ const commands = {
       const chosen = n.config.use?.[id] ? [].concat(n.config.use[id]) : all.filter((p) => p.ready).map((p) => p.provider);
       const ready = chosen.filter((c) => all.find((p) => p.provider === c)?.ready);
       if (path && !ready.length) bad++;
+      const warnings = [];
+      if (n.config.use?.[id] && Object.values(n.registry.needs[id].input.properties).some((s) => s["x-alias"] === "contacts")) {
+        for (const [name, addresses] of Object.entries(n.config.aliases?.contacts ?? {})) {
+          for (const c of chosen) if (!Object.hasOwn(addresses, c)) warnings.push(`"${name}" has no address for ${c} in need.json`);
+        }
+      }
       if (json) {
-        needs.push({ need: id, ready: ready.length > 0, chosen, providers: all.map(({ provider, ready, missing }) => ({ provider, ready, missing })) });
+        needs.push({ need: id, ready: ready.length > 0, chosen, ...(warnings.length ? { warnings } : {}), providers: all.map(({ provider, ready, missing }) => ({ provider, ready, missing })) });
         continue;
       }
       out(`${ready.length ? "ok     " : "missing"} ${id}`);
       for (const c of chosen) { const s = all.find((p) => p.provider === c); if (s && !s.ready) out(`          ${c}: ${s.missing.map((m) => m.startsWith("allow.") ? `add "${c}" to ${m} in need.json` : m.startsWith("unknown setting ") ? m : `set ${m}`).join(" and ")}`); else out(`          ${c}: ready`); }
+      for (const warning of warnings) out(`          warning: ${warning}`);
     }
     if (json) out(JSON.stringify({ configured: Boolean(path), missing: bad, needs }, null, 2));
     if (bad) { if (!json) out(`\n${bad} need(s) cannot run yet.`); process.exitCode = 1; }

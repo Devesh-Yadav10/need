@@ -256,6 +256,27 @@ test("cli: list and doctor support JSON without exposing secrets", () => {
   assert.match(run(d, "--help").stdout, /--format json/);
 });
 
+test("doctor: check alias providers and warn about missing contact addresses", () => {
+  const aliases = { contacts: { Ravi: { slak: "private-address" } } };
+  const typo = run(folder({ aliases }), "doctor");
+  assert.notEqual(typo.status, 0);
+  assert.match(typo.stderr, /aliases\.contacts\.Ravi.*slak.*not a known provider/);
+  assert.ok(!typo.stderr.includes("private-address"));
+
+  const d = folder({
+    use: { "message.send": ["slack", "discord"], "payment.link": "stripe" },
+    aliases: { contacts: { Ravi: { discord: true }, Team: { slack: "private-address", discord: true } } },
+  });
+  writeFileSync(join(d, ".env"), "SLACK_BOT_TOKEN=fake-secret\nSTRIPE_SECRET_KEY=fake-key\n");
+  const text = run(d, "doctor").stdout;
+  assert.match(text, /slack: ready/);
+  assert.match(text, /"Ravi" has no address for slack in need.json/);
+  assert.equal(text.match(/has no address/g).length, 1);
+  const json = run(d, "doctor", "--format", "json").stdout;
+  assert.deepEqual(JSON.parse(json).needs[0].warnings, ['"Ravi" has no address for slack in need.json']);
+  assert.ok(!json.includes("private-address") && !text.includes("private-address"));
+});
+
 test("doctor: unknown provider settings prevent readiness", () => {
   const config = { use: { "email.send": "mailgun" }, providers: { mailgun: { settings: { domain: "example.com", domian: "not-a-secret" } } } };
   const d = folder(config);
@@ -273,7 +294,7 @@ test("doctor: unknown provider settings prevent readiness", () => {
   assert.match(run(d, "doctor").stdout, /mailgun: ready/);
 });
 test("doctor: local program requires explicit permission", () => {
-  const config = { use: { "message.send": "mine" }, registry: { local: ["p"] } };
+  const config = { use: { "message.send": "mine" }, registry: { local: ["p"] }, aliases: { contacts: { Team: { mine: true } } } };
   const d = folder(config); mkdirSync(join(d, "p"));
   writeFileSync(join(d, "p", "mine.json"), JSON.stringify({ name: "Mine", docs: "https://example.com", implements: { "message.send": { ignores: ["to"], request: { exec: { command: ["example", "{{input.text}}"] } }, tests: [{ input: { text: "hi" }, request: { command: ["example", "hi"] }, response: { status: 200 }, output: {} }] } } }));
   const missing = run(d, "doctor");

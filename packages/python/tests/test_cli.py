@@ -58,6 +58,25 @@ class CliTests(unittest.TestCase):
         self.assertIn('"text":"a=b"', result.stdout)
         self.equal_commands("plan", "message.send", "--json", '{"to":"C1","text":"hello"}', "--provider", "slack")
 
+    def test_contact_providers(self):
+        path = self.dir / "need.json"
+        path.write_text(json.dumps({"aliases": {"contacts": {"Ravi": {"slak": "private-address"}}}}), encoding="utf-8")
+        bad = self.run_cli("doctor")
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertRegex(bad.stderr, r"aliases\.contacts\.Ravi.*slak.*not a known provider")
+        self.assertNotIn("private-address", bad.stderr)
+
+        path.write_text(json.dumps({
+            "use": {"message.send": ["slack", "discord"]},
+            "aliases": {"contacts": {"Ravi": {"discord": True}, "Team": {"slack": "private-address", "discord": True}}},
+        }), encoding="utf-8")
+        self.env["SLACK_BOT_TOKEN"] = "fake-secret"
+        text = self.equal_commands("doctor").stdout
+        self.assertIn("slack: ready", text)
+        self.assertIn('"Ravi" has no address for slack in need.json', text)
+        self.assertEqual(text.count("has no address"), 1)
+        self.assertNotIn("private-address", text)
+
     def test_doctor_unknown_provider_settings(self):
         config = {"use": {"email.send": "mailgun"},
                   "providers": {"mailgun": {"settings": {"domain": "example.com", "domian": "not-a-secret"}}}}
@@ -72,7 +91,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("mailgun: ready", self.equal_commands("doctor").stdout)
 
     def test_doctor_local_permission(self):
-        config = {"use": {"message.send": "mine"}, "registry": {"local": ["p"]}}
+        config = {"use": {"message.send": "mine"}, "registry": {"local": ["p"]}, "aliases": {"contacts": {"Team": {"mine": True}}}}
         (self.dir / "p").mkdir()
         (self.dir / "p" / "mine.json").write_text(json.dumps({
             "name": "Mine", "docs": "https://example.com",

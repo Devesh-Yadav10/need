@@ -89,6 +89,16 @@ def check_config(config: dict[str, Any], registry: dict[str, Any]) -> None:
     for i in config.get("providers", {}):
         if i not in providers:
             raise _bad(f'need.json configures "{i}", which is not a known provider')
+    for group, entries in config.get("aliases", {}).items():
+        if not isinstance(entries, dict):
+            raise _bad(f"need.json aliases.{group} must be an object")
+        for alias, addresses in entries.items():
+            entry = f"need.json aliases.{group}.{alias}"
+            if not isinstance(addresses, dict):
+                raise _bad(f"{entry} must be an object")
+            for pid in addresses:
+                if pid not in providers:
+                    raise _bad(f'{entry} uses "{pid}", which is not a known provider')
     for i in config.get("defaults", {}):
         if i not in needs:
             raise _bad(f'need.json sets defaults for "{i}", which is not a known need')

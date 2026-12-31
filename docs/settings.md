@@ -21,6 +21,10 @@ An alias value of `true` means "this provider posts to one fixed place, and that
 { "aliases": { "contacts": { "alerts": { "slack": "C0123", "discord": true } } } }
 ```
 
+Each provider under `aliases` must exist in the registry, including any folders in `registry.local`. For example, if you type `slak` under `aliases.contacts.Ravi`, Need names both the entry and the unknown provider.
+
+Run `need doctor` to see which contacts have no address for a provider in `use`. It only checks needs that use contacts. A missing address is a warning because another provider may still reach that contact.
+
 ## Policy
 
 | Name | Default | |
