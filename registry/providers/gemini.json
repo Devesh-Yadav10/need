@@ -62,7 +62,14 @@
         },
         "model": "{{body.modelVersion}}",
         "input_tokens": "{{body.usageMetadata.promptTokenCount}}",
-        "output_tokens": "{{body.usageMetadata.candidatesTokenCount}}"
+        "output_tokens": "{{body.usageMetadata.candidatesTokenCount}}",
+        "truncated": "{{maps.truncated | get:body.candidates.0.finishReason}}"
+      },
+      "maps": {
+        "truncated": {
+          "STOP": false,
+          "MAX_TOKENS": true
+        }
       },
       "tests": [
         {
@@ -103,7 +110,8 @@
                         "text": "Hello"
                       }
                     ]
-                  }
+                  },
+                  "finishReason": "STOP"
                 }
               ],
               "usageMetadata": {
@@ -116,7 +124,38 @@
             "text": "Hello",
             "model": "g1",
             "input_tokens": 1,
-            "output_tokens": 1
+            "output_tokens": 1,
+            "truncated": false
+          }
+        },
+        {
+          "settings": {
+            "model": "g1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "max_tokens": 1
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "candidates": [
+                {
+                  "content": {
+                    "parts": [
+                      {
+                        "text": "Hel"
+                      }
+                    ]
+                  },
+                  "finishReason": "MAX_TOKENS"
+                }
+              ]
+            }
+          },
+          "output": {
+            "text": "Hel",
+            "truncated": true
           }
         }
       ]

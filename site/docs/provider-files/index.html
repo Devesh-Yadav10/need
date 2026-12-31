@@ -45,9 +45,18 @@
 }</pre></div></div>
 <h2 id="values">Values</h2>
 <p><code>{{path}}</code> puts in a value. Alone in a string, it keeps its type. If the value is missing, the whole field is left out, so optional inputs need no special care.</p>
-<p>A request can read <code>input</code>, <code>settings</code> and <code>secret</code>. An output or error message can read <code>body</code>, <code>headers</code>, <code>status</code>, <code>input</code> and <code>settings</code>.</p>
+<p>A request can read <code>input</code>, <code>settings</code> and <code>secret</code>. An output or error message can read <code>body</code>, <code>headers</code>, <code>status</code>, <code>input</code>, <code>settings</code> and <code>maps</code>.</p>
 <div class="scroll"><table><thead><tr><th scope="col">Filter</th><td></td></tr></thead><tbody><tr><td><code>default:x</code>, <code>else:settings.model</code></td><td>Use this text, or another path, when the value is missing</td></tr><tr><td><code>string</code>, <code>number</code>, <code>lower</code>, <code>upper</code>, <code>trim</code>, <code>json</code>, <code>base64</code></td><td>Change the form</td></tr><tr><td><code>join:,</code> <code>first</code> <code>remove:+</code> <code>get:input.to</code></td><td>Lists, removing text, looking up a key</td></tr><tr><td><code>addr_email</code>, <code>addr_name</code></td><td>Split <code>Asha &lt;asha@example.com&gt;</code></td></tr><tr><td><code>path</code></td><td>Keep <code>/</code> in a URL path (owner/repo)</td></tr><tr><td><code>token</code></td><td>Put a token in a URL path as it is. Only letters, digits, <code>_</code>, <code>-</code> and <code>:</code></td></tr></tbody></table></div>
 <div class="scroll"><table><thead><tr><th scope="col">Block</th><td></td></tr></thead><tbody><tr><td><code>{ &quot;$if&quot;: &quot;input.html&quot;, ... }</code></td><td>Keep this object only if the value is there</td></tr><tr><td><code>{ &quot;$first&quot;: [a, b] }</code></td><td>The first one that is there</td></tr><tr><td><code>{ &quot;$each&quot;: &quot;input.to&quot;, &quot;$as&quot;: { &quot;email&quot;: &quot;{{item}}&quot; } }</code></td><td>One entry for each item. Add <code>$where</code> to filter and <code>$join</code> to make one text</td></tr></tbody></table></div>
+<h2 id="map-a-reply-value">Map a reply value</h2>
+<p>A provider can put lookup tables in <code>maps</code> next to <code>output</code>. For example, these fields turn a service's stop reason into a boolean. The <code>get</code> filter leaves out <code>truncated</code> when the reason is missing or has no entry in the table.</p>
+<div class="tabs"><div class="code"><pre tabindex="0">{
+  &quot;maps&quot;: { &quot;truncated&quot;: { &quot;stop&quot;: false, &quot;length&quot;: true } },
+  &quot;output&quot;: {
+    &quot;text&quot;: &quot;{{body.choices.0.message.content}}&quot;,
+    &quot;truncated&quot;: &quot;{{maps.truncated | get:body.choices.0.finish_reason}}&quot;
+  }
+}</pre></div></div>
 <h2 id="request">Request</h2>
 <p><code>url</code> with <code>method</code> (default <code>POST</code>), <code>query</code>, <code>headers</code>, <code>basic</code> (<code>user</code> and <code>password</code>) and one of <code>json</code>, <code>form</code> or <code>text</code>. Instead of <code>url</code> you may use:</p>
 <ul><li><code>&quot;exec&quot;: { &quot;command&quot;: [&quot;program&quot;, &quot;{{input.text}}&quot;], &quot;stdin&quot;: &quot;...&quot; }</code></li><li><code>&quot;mcp&quot;: { &quot;command&quot;: [&quot;npx&quot;, &quot;-y&quot;, &quot;some-server&quot;], &quot;tool&quot;: &quot;send&quot;, &quot;arguments&quot;: { ... } }</code>. The reply is in <code>body.data</code> (structured) and <code>body.text</code>. On Windows, <code>npx</code> is a script and cannot start this way, so name the program itself, such as <code>node</code> with the path to the server.</li></ul>

@@ -115,6 +115,15 @@ REGISTRY = {"needs": load("needs"), "providers": load("providers")}
 TESTS = [(p, n, i, t) for p, d in REGISTRY["providers"].items() for n, how in d["implements"].items() for i, t in enumerate(how["tests"], 1)]
 
 
+@pytest.mark.parametrize("c", SUITE["generation"], ids=lambda c: c["name"])
+def test_generation_reason(c):
+    def reply(**req):
+        return {"status": 200, "headers": {}, "text": json.dumps(c["body"])}
+
+    n = Need(registry=REGISTRY, secret=lambda _: "test", transports={"http": reply})
+    assert n("text.generate", {"model": "m1", "prompt": "Hi"}, provider=c["provider"]) == c["output"]
+
+
 @pytest.mark.parametrize(("pid", "name", "i", "t"), TESTS, ids=[f"{p}-{n}-{i}" for p, n, i, _ in TESTS])
 def test_provider(pid, name, i, t):
     sent = {}

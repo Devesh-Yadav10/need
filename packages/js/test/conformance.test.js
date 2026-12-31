@@ -96,6 +96,15 @@ for (const c of suite.suggestions) {
 
 const registry = bundleFolder(fileURLToPath(new URL("../../../registry", import.meta.url)));
 test("the registry has no lint problems", () => assert.deepEqual(lintBundle(registry), []));
+for (const c of suite.generation) {
+  test(`text.generate: ${c.name}`, async () => {
+    const http = async () => ({ status: 200, headers: {}, text: JSON.stringify(c.body) });
+    const n = new Need({ registry, secret: () => "test", transports: { http } });
+    const output = await n.need("text.generate", { model: "m1", prompt: "Hi" }, { provider: c.provider });
+    assert.deepEqual(output, c.output);
+  });
+}
+
 for (const id of Object.keys(registry.providers)) {
   test(`provider: ${id}`, async () => { for (const r of await testProvider(id, registry)) assert.deepEqual(r.problems, [], `${r.need} test ${r.test}`); });
 }

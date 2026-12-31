@@ -405,7 +405,7 @@ export class Need {
     }
     const body = res.body ?? parseBody(res.text);
     const headers = Object.fromEntries(Object.entries(res.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
-    const seen = { ...ctx, body, headers, status: res.status, secret: undefined };
+    const seen = { ...ctx, body, headers, status: res.status, maps: how.maps, secret: undefined };
     const ok = kind === "exec" ? res.status === 0 : res.status >= 200 && res.status < 300;
     const met = !how.success || lookup(seen, how.success.path) === how.success.equals;
 
