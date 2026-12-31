@@ -36,6 +36,18 @@
     ]
   },
   {
+    "title": "Add SparkPost as a provider for email.send",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "SparkPost sends email through one JSON request and has a separate address for customers in Europe.\n\nA provider is one JSON file, so you do not need to know the code. `brevo.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/brevo.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The European address can be chosen in the settings\n- [ ] Several recipients, `cc`, `reply_to`, text and HTML work\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Add an option for the idempotency key to need call",
     "body": "The guide says to give your own key when you create a payment, so that a restart cannot create it twice. In code that is `idempotencyKey`. The command line has no such option, so `need call payment.link` from a script makes a new key each time.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n- `docs/how-it-works.md`\n\n**Done when**\n\n- [ ] `need call payment.link --idempotency-key order-12 ...` sends that key\n- [ ] `need plan` shows it\n- [ ] An empty key gives a clear message\n- [ ] The help text and the guide mention it\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -46,6 +58,18 @@
       "javascript",
       "python"
     ]
+  },
+  {
+    "title": "Let one failing job not block the others of a provider",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "bug",
+      "javascript",
+      "python",
+      "failover"
+    ],
+    "body": "After five failures, Need leaves a provider alone for 30 seconds. It counts them per provider and not per job. If OpenAI has trouble with `text.embed`, `text.generate` is sent to another provider too, although it still works.\n\n**Where to look**\n\n- `packages/js/src/core.js`\n- `packages/python/src/needkit/core.py`\n- `conformance/policy.json`\n\n**Done when**\n\n- [ ] Failures are counted for each provider and job\n- [ ] A wrong key or a connection that cannot be made may still count for the whole provider, if this is written down\n- [ ] A success in one job does not hide failures in another\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "need call crashes when --json is not an object",
@@ -72,6 +96,18 @@
     ]
   },
   {
+    "title": "Add xAI as a provider for text.generate",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "xAI offers its Grok models through an API that is close to the one from OpenAI.\n\nA provider is one JSON file, so you do not need to know the code. `deepseek.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/deepseek.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The model is a setting with a sensible default\n- [ ] The number of tokens is returned\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Python reads the whole output of a program before it checks the size",
     "body": "A provider can run a program, and `maxBytes` limits its output to 5 MB. In Python, `exec_transport` first collects everything and then looks at the size. A program that writes 600 MB took about 1.2 GB of memory before it was refused. The JavaScript version stops early and stays below 50 MB.\n\n**Where to look**\n\n- `packages/python/src/needkit/transports.py`\n- `packages/python/tests/test_runtime.py`\n\n**Done when**\n\n- [ ] The program is stopped soon after the limit is passed\n- [ ] The error is the same as today\n- [ ] The time limit still works, also for a program that writes nothing\n- [ ] It works on Windows, macOS and Linux\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -82,6 +118,18 @@
       "python",
       "performance"
     ]
+  },
+  {
+    "title": "Complete commands with the Tab key",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "javascript",
+      "cli",
+      "shell"
+    ],
+    "body": "Names such as `payment.link` and `slack-webhook` have to be typed in full. Most command line tools can complete them.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] `need completion bash`, `zsh`, `fish` and `powershell` print a script\n- [ ] Commands, jobs, their inputs and providers are completed, also those from `registry.local`\n- [ ] It starts fast enough that nobody notices a delay\n- [ ] The guide shows how to set it up\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "Add Zulip as a provider for message.send",
@@ -108,6 +156,18 @@
     ]
   },
   {
+    "title": "Add Cohere as a provider for text.embed",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "Cohere has models that turn text in many languages into vectors. It wants to know whether a text is a document or a search question.\n\nA provider is one JSON file, so you do not need to know the code. `mistral.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/mistral.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The model and the kind of text are settings with sensible defaults\n- [ ] The vectors come back in the same order as the texts\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Let need init write a list of the keys you need",
     "body": "`need init email.send` creates `need.json`, but not the names of the keys. You then run `need doctor` and copy each name by hand.\n\nA file called `.env.example` with one empty line per key would save this step, and it can be committed safely.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] `.env.example` holds the keys of the chosen providers, with their description as a comment\n- [ ] An existing `.env.example` is never replaced without `--force`\n- [ ] `.env` itself is never touched\n- [ ] The guide shows the new step, and a test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -118,6 +178,18 @@
       "javascript",
       "cli"
     ]
+  },
+  {
+    "title": "Example: report a failed build from GitHub Actions",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "documentation",
+      "good first issue",
+      "github-actions",
+      "cli"
+    ],
+    "body": "A failed nightly build should reach the team in chat, and in another chat if the first one is down. Need can do this in a few lines of a workflow, but no example shows it.\n\n**Where to look**\n\n- `examples`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] A complete workflow file sends a message when a job fails\n- [ ] Keys come from the secrets of the repository and never appear in the log\n- [ ] It says how to try it with `need plan` first\n- [ ] The guide links to it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "A missing provider folder crashes in JavaScript and is ignored in Python",
@@ -144,6 +216,18 @@
     ]
   },
   {
+    "title": "Add Rocket.Chat as a provider for message.send",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "Rocket.Chat is an open-source team chat that many organizations run themselves. Messages can be sent through an incoming webhook.\n\nA provider is one JSON file, so you do not need to know the code. `mattermost.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/mattermost.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The webhook address is a secret, as in `mattermost.json`\n- [ ] A text cannot alert a whole channel by accident, or the file says why it can\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Load a long value from a file on the command line",
     "body": "To send an email with a longer text, you have to put all of it on the command line. Line breaks and quotes work differently in Bash and PowerShell, so this is hard to get right.\n\nMany tools read a file with `text=@mail.txt`, and standard input with `text=@-`.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n\n**Done when**\n\n- [ ] `text=@mail.txt` and `text=@-` work for `plan` and `call`\n- [ ] A text that really starts with `@`, such as `to=@channel`, can still be sent, and the help text says how\n- [ ] A missing file gives a clear message\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -154,6 +238,18 @@
       "python",
       "cli"
     ]
+  },
+  {
+    "title": "List the services that need no key",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "javascript",
+      "python"
+    ],
+    "body": "Some services work at once, such as Open-Meteo and Frankfurter. Others need an account. `need list` does not show the difference, although it matters most when you try Need for the first time.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n\n**Done when**\n\n- [ ] `need list` marks services that need no key\n- [ ] `need list --keyless` shows only these\n- [ ] Services that run on your own computer are marked too\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "Python accepts provider files that JavaScript refuses",
@@ -178,6 +274,18 @@
     ]
   },
   {
+    "title": "Add OpenCage as a provider for place.find",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "OpenCage finds places with open data, has a free trial and allows more requests than the public Nominatim server.\n\nA provider is one JSON file, so you do not need to know the code. `nominatim.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/nominatim.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The first result is returned with its name and position\n- [ ] A place that is not found gives a clear error\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Add Voyage AI as a provider for text.embed",
     "body": "Voyage AI makes models that turn text into vectors for search. Its API is close to the one from Mistral.\n\nA provider is one JSON file, so you do not need to know the code. `mistral.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/mistral.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] The model is a setting with a sensible default\n- [ ] The vectors come back in the same order as the texts\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -188,6 +296,17 @@
       "api",
       "json"
     ]
+  },
+  {
+    "title": "Add types for each job in Python",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "python",
+      "typing"
+    ],
+    "body": "In TypeScript, the editor knows the inputs and outputs of every job. In Python everything is a plain `dict`, so a wrong field shows up only when the program runs.\n\n**Where to look**\n\n- `scripts/build-types.mjs`\n- `packages/python/src/needkit/__init__.py`\n\n**Done when**\n\n- [ ] An editor suggests the fields of `need(\"email.send\", {...})`\n- [ ] The types are made from the registry, as in JavaScript, and CI notices when they are old\n- [ ] Own jobs and names from variables still work\n- [ ] `mypy` passes, and Python 3.10 is supported\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "Stop a Slack text from alerting everyone by accident",
@@ -214,6 +333,18 @@
     ]
   },
   {
+    "title": "Add Shortcut as a provider for issue.create",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "Shortcut is a planning tool for software teams. A story is made with one JSON request and a token.\n\nA provider is one JSON file, so you do not need to know the code. `linear.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/linear.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] `project` names the place where the story is made, and the file says which one\n- [ ] The number and the address of the story are returned\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Remove a package file that does not belong to Need",
     "body": "`packages/js/nothing-0.0.3-py2.py3-none-any.whl` is an empty Python package from 2015. Nothing uses it, and it is not part of the npm package. It was probably added by accident, and it can worry people who check the repository.\n\n**Where to look**\n\n- `packages/js`\n\n**Done when**\n\n- [ ] The file is removed\n- [ ] `npm pack --dry-run` in `packages/js` lists the same files as before\n- [ ] A rule in `.gitignore` keeps `*.whl` files out\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -224,6 +355,18 @@
       "javascript",
       "no code"
     ]
+  },
+  {
+    "title": "Test with Bun and Deno",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "javascript",
+      "ci"
+    ],
+    "body": "The library has no dependencies and uses only common functions, so it probably works in Bun and Deno. Nobody has tried, and the README does not say.\n\n**Where to look**\n\n- `.github/workflows/ci.yml`\n- `packages/js/package.json`\n- `README.md`\n\n**Done when**\n\n- [ ] CI runs the tests, or a useful part of them, in both\n- [ ] What does not work is written down\n- [ ] The README names the versions that were tested\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "Send the idempotency key in the request body",
@@ -249,6 +392,18 @@
     ]
   },
   {
+    "title": "Add Pushbullet as a provider for push.send",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "Pushbullet sends a notification to your own phone and computer. A note or a link is one JSON request with a token.\n\nA provider is one JSON file, so you do not need to know the code. `pushover.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/pushover.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] A `url` is sent as a link, and a text without one as a note\n- [ ] The id of the notification is returned\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Add WeatherAPI.com as a provider for weather.now",
     "body": "WeatherAPI.com has a free plan and gives the current weather for a pair of coordinates.\n\nA provider is one JSON file, so you do not need to know the code. `openweather.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/openweather.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] Wind is turned into metres per second, or left out if that is not possible in a provider file\n- [ ] A wrong key is reported as `auth_failed`\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -259,6 +414,18 @@
       "api",
       "json"
     ]
+  },
+  {
+    "title": "Add a job that makes pictures: image.generate",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "api",
+      "json",
+      "design"
+    ],
+    "body": "Text, vectors and translations have a job, but pictures do not. Several services make a picture from a sentence, and each has its own request.\n\nPlease agree on the inputs and outputs here before you write the files.\n\n**Where to look**\n\n- `registry/needs`\n- `CONTRIBUTING.md`\n- `docs/how-it-works.md`\n\n**Done when**\n\n- [ ] `image.generate` holds only what all providers share\n- [ ] It is decided whether the picture comes back as an address or as data, and how long an address works\n- [ ] The size limit for replies fits a picture\n- [ ] At least two providers work, with tests from their documentation\n- [ ] The types and the documentation are built again\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "Show how to get the key for a provider",
@@ -285,6 +452,18 @@
     ]
   },
   {
+    "title": "Add SerpApi as a provider for web.search",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "api",
+      "json"
+    ],
+    "body": "SerpApi returns search results as JSON and has a small free plan.\n\nA provider is one JSON file, so you do not need to know the code. `serper.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/serper.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] Title, address and a short text are returned for each result\n- [ ] `limit` is respected\n- [ ] The key does not appear in `need plan`, although it is part of the address\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Warn when .env could be committed to Git",
     "body": "The guide says never to commit `.env`, but nothing checks it. People find out when the key is already on GitHub.\n\n`need doctor` could look whether Git ignores the file.\n\n**Where to look**\n\n- `packages/js/bin/need.js`\n- `packages/python/src/needkit/cli.py`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] `doctor` warns if `.env` is tracked by Git or not ignored, and says what to do\n- [ ] There is no warning without a `.env` file, without Git or outside a Git folder\n- [ ] The warning does not change the exit code\n- [ ] No key is ever printed\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -295,6 +474,18 @@
       "javascript",
       "python"
     ]
+  },
+  {
+    "title": "Add a job that makes short links: url.shorten",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "api",
+      "json",
+      "design"
+    ],
+    "body": "Text messages are short, and links in them are long. Bitly, TinyURL and open-source servers such as Shlink all make a short link from a long one.\n\nPlease agree on the inputs and outputs here before you write the files.\n\n**Where to look**\n\n- `registry/needs`\n- `CONTRIBUTING.md`\n- `docs/how-it-works.md`\n\n**Done when**\n\n- [ ] `url.shorten` holds only what all providers share\n- [ ] The effect is set so that a failure cannot make a pile of links\n- [ ] At least two providers work, with tests from their documentation\n- [ ] The types and the documentation are built again\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "Try the email providers with real test accounts",
@@ -321,6 +512,18 @@
     ]
   },
   {
+    "title": "Check the links to provider documentation",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "good first issue",
+      "javascript",
+      "ci"
+    ],
+    "body": "Every provider file has a link to the documentation it was made from. Services move their pages, and then nobody can check the file any more.\n\n**Where to look**\n\n- `registry/providers`\n- `.github/workflows/ci.yml`\n\n**Done when**\n\n- [ ] A script opens each link and lists those that are gone\n- [ ] It runs once a week and not for every pull request\n- [ ] A site that blocks scripts does not count as gone\n- [ ] The result is one issue that is updated, not a new one each week\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
     "title": "Add Photon as a provider for place.find",
     "body": "Photon finds places with OpenStreetMap data. It is open source, needs no key and can run on your own server. It answers with GeoJSON, where the longitude comes first.\n\nA provider is one JSON file, so you do not need to know the code. `nominatim.json` is a good one to copy.\n\n**Where to look**\n\n- `registry/providers/nominatim.json`\n- `docs/provider-format.md`\n- `CONTRIBUTING.md`\n\n**Done when**\n\n- [ ] Latitude and longitude are not mixed up, and a test proves it\n- [ ] The server address is a setting, so people can use their own\n- [ ] A place that is not found gives a clear error\n- [ ] The file has a test with an example reply from the provider's documentation\n- [ ] `node packages/js/bin/need.js check` passes, and the pull request links to the documentation\n\nWant to work on this? Comment `/take` and the bot assigns it to you.",
     "labels": [
@@ -331,6 +534,17 @@
       "api",
       "json"
     ]
+  },
+  {
+    "title": "Example: watch calls with OpenTelemetry",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "documentation",
+      "javascript",
+      "observability"
+    ],
+    "body": "`onEvent` reports every attempt with the provider, the result and the time. An example would show how to see in a dashboard which service fails and how often another one steps in.\n\n**Where to look**\n\n- `examples`\n- `docs/settings.md`\n- `packages/js/index.d.ts`\n\n**Done when**\n\n- [ ] A short example sends attempts to OpenTelemetry\n- [ ] No input, address or key ends up in it\n- [ ] The library itself gets no new dependency\n- [ ] The settings guide describes the fields of an event\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   },
   {
     "title": "Add async methods to the Python Need class",
@@ -354,5 +568,29 @@
       "python",
       "fastapi"
     ]
+  },
+  {
+    "title": "Allow comments in need.json",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "enhancement",
+      "javascript",
+      "python",
+      "json"
+    ],
+    "body": "Teams want to write down why a provider comes first. JSON has no comments, so a line with `//` stops Need with an error about invalid JSON.\n\n**Where to look**\n\n- `packages/js/src/node.js`\n- `packages/python/src/needkit/__init__.py`\n- `docs/settings.md`\n\n**Done when**\n\n- [ ] `//` and `/* */` comments work, and so does a comma at the end of a list\n- [ ] An address such as `https://example.com` inside a text is not cut\n- [ ] Mistakes still name the right line\n- [ ] No dependency is added\n- [ ] The JavaScript and Python versions behave the same, with a test in each\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Example: an order page with Express",
+    "labels": [
+      "help wanted",
+      "up-for-grabs",
+      "documentation",
+      "good first issue",
+      "javascript",
+      "express"
+    ],
+    "body": "The examples are small scripts. A web shop needs more: make a payment link once, send an email, and show the customer something sensible when the result is unclear.\n\n**Where to look**\n\n- `examples`\n- `docs/start.md`\n\n**Done when**\n\n- [ ] The example runs with one command and without an account\n- [ ] A second click on the button does not create a second payment\n- [ ] An unclear result is shown and not repeated\n- [ ] It is short enough to read in five minutes, and the guide links to it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
   }
 ]
