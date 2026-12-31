@@ -194,11 +194,15 @@ test("cli: init, doctor, plan and check", () => {
 });
 test("cli: --json must be an object before key=value pairs are added", () => {
   const d = folder();
-  for (const json of ["null", "5", '"text"', "[]", "false"]) {
+  for (const json of ["null", "0", "5", '"text"', "[]", "false"]) {
     const bad = run(d, "plan", "currency.rate", "--json", json, "from=USD");
     assert.equal(bad.status, 2, json);
     assert.equal(bad.stderr.trim(), "need: --json must be an object");
   }
+  const empty = run(d, "plan", "currency.rate", "--json", "", "from=USD");
+  const omitted = run(d, "plan", "currency.rate", "from=USD");
+  assert.equal(empty.status, omitted.status);
+  assert.equal(empty.stderr, omitted.stderr);
   const ok = run(d, "plan", "currency.rate", "--json", "{}", "from=USD", "to=EUR");
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /USD\/EUR/);
