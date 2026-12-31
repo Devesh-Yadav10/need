@@ -99,7 +99,7 @@ export interface Needs {
     /** Model name, or a name from aliases.models in need.json */
     model?: string; 
     /** Longest answer, in tokens */
-    max_tokens?: number; }; output: { text: string; model?: string; input_tokens?: number; output_tokens?: number; } };
+    max_tokens?: number; }; output: { text: string; model?: string; input_tokens?: number; output_tokens?: number; truncated?: boolean; } };
   /** Translate text */
   "text.translate": { input: { 
     /** Text to translate */

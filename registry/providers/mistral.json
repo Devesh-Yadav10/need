@@ -58,7 +58,15 @@
         "text": "{{body.choices.0.message.content}}",
         "model": "{{body.model}}",
         "input_tokens": "{{body.usage.prompt_tokens}}",
-        "output_tokens": "{{body.usage.completion_tokens}}"
+        "output_tokens": "{{body.usage.completion_tokens}}",
+        "truncated": "{{maps.truncated | get:body.choices.0.finish_reason}}"
+      },
+      "maps": {
+        "truncated": {
+          "stop": false,
+          "length": true,
+          "model_length": true
+        }
       },
       "tests": [
         {
@@ -96,7 +104,8 @@
                   "message": {
                     "role": "assistant",
                     "content": "Hello"
-                  }
+                  },
+                  "finish_reason": "stop"
                 }
               ],
               "usage": {
@@ -109,7 +118,35 @@
             "text": "Hello",
             "model": "m1",
             "input_tokens": 9,
-            "output_tokens": 2
+            "output_tokens": 2,
+            "truncated": false
+          }
+        },
+        {
+          "settings": {
+            "model": "m1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "max_tokens": 1
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "choices": [
+                {
+                  "message": {
+                    "role": "assistant",
+                    "content": "Hel"
+                  },
+                  "finish_reason": "length"
+                }
+              ]
+            }
+          },
+          "output": {
+            "text": "Hel",
+            "truncated": true
           }
         }
       ]

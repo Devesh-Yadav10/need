@@ -48,6 +48,9 @@
       },
       "output_tokens": {
         "type": "integer"
+      },
+      "truncated": {
+        "type": "boolean"
       }
     },
     "required": [

@@ -34,7 +34,7 @@ One file, `registry/providers/<id>.json`, describes one service.
 
 `{{path}}` puts in a value. Alone in a string, it keeps its type. If the value is missing, the whole field is left out, so optional inputs need no special care.
 
-A request can read `input`, `settings` and `secret`. An output or error message can read `body`, `headers`, `status`, `input` and `settings`.
+A request can read `input`, `settings` and `secret`. An output or error message can read `body`, `headers`, `status`, `input`, `settings` and `maps`.
 
 | Filter | |
 |---|---|
@@ -50,6 +50,20 @@ A request can read `input`, `settings` and `secret`. An output or error message 
 | `{ "$if": "input.html", ... }` | Keep this object only if the value is there |
 | `{ "$first": [a, b] }` | The first one that is there |
 | `{ "$each": "input.to", "$as": { "email": "{{item}}" } }` | One entry for each item. Add `$where` to filter and `$join` to make one text |
+
+## Map a reply value
+
+A provider can put lookup tables in `maps` next to `output`. For example, these fields turn a service's stop reason into a boolean. The `get` filter leaves out `truncated` when the reason is missing or has no entry in the table.
+
+```json
+{
+  "maps": { "truncated": { "stop": false, "length": true } },
+  "output": {
+    "text": "{{body.choices.0.message.content}}",
+    "truncated": "{{maps.truncated | get:body.choices.0.finish_reason}}"
+  }
+}
+```
 
 ## Request
 

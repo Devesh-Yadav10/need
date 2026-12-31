@@ -68,7 +68,16 @@
         },
         "model": "{{body.model}}",
         "input_tokens": "{{body.usage.input_tokens}}",
-        "output_tokens": "{{body.usage.output_tokens}}"
+        "output_tokens": "{{body.usage.output_tokens}}",
+        "truncated": "{{maps.truncated | get:body.stop_reason}}"
+      },
+      "maps": {
+        "truncated": {
+          "end_turn": false,
+          "max_tokens": true,
+          "stop_sequence": false,
+          "model_context_window_exceeded": true
+        }
       },
       "tests": [
         {
@@ -116,14 +125,41 @@
               "usage": {
                 "input_tokens": 8,
                 "output_tokens": 3
-              }
+              },
+              "stop_reason": "end_turn"
             }
           },
           "output": {
             "text": "Hello",
             "model": "m1",
             "input_tokens": 8,
-            "output_tokens": 3
+            "output_tokens": 3,
+            "truncated": false
+          }
+        },
+        {
+          "settings": {
+            "model": "m1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "max_tokens": 1
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hel"
+                }
+              ],
+              "stop_reason": "max_tokens"
+            }
+          },
+          "output": {
+            "text": "Hel",
+            "truncated": true
           }
         }
       ]

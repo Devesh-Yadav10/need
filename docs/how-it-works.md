@@ -28,6 +28,10 @@ One unclear attempt keeps the whole call unclear, even when a later attempt is p
 
 Need tries the same provider again up to twice after a short wait, but only when that is safe. It obeys `Retry-After`, up to 10 seconds. After five failures in a row on the same job, Need passes over that provider for 30 seconds if another one can do the job. Each job has its own count. For example, failures on `text.embed` leave `text.generate` available, and a successful generation does not clear the embedding failures.
 
+## Did the model finish?
+
+For `text.generate`, check `output.truncated` before using the text. A value of `true` means the service stopped at a token or context limit. A value of `false` means the service reported a normal stop. If the reason is missing, unknown or unrelated to length, such as a tool call, Need leaves the field out. The text is still available in all three cases.
+
 ## Payments
 
 Give your own key when you create a payment, so that a restart of your app cannot create it twice:

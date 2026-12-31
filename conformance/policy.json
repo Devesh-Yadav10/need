@@ -2207,6 +2207,16 @@
    }
   }
  ],
+ "generation": [
+  {"name":"missing reason","provider":"openai","body":{"choices":[{"message":{"content":"Hi"}}]},"output":{"text":"Hi"}},
+  {"name":"null reason","provider":"openai","body":{"choices":[{"message":{"content":"Hi"},"finish_reason":null}]},"output":{"text":"Hi"}},
+  {"name":"tool call","provider":"openai","body":{"choices":[{"message":{"content":"Hi"},"finish_reason":"tool_calls"}]},"output":{"text":"Hi"}},
+  {"name":"content filter","provider":"openai","body":{"choices":[{"message":{"content":"Hi"},"finish_reason":"content_filter"}]},"output":{"text":"Hi"}},
+  {"name":"unknown reason","provider":"openai","body":{"choices":[{"message":{"content":"Hi"},"finish_reason":"other"}]},"output":{"text":"Hi"}},
+  {"name":"context window","provider":"anthropic","body":{"content":[{"type":"text","text":"Hi"}],"stop_reason":"model_context_window_exceeded"},"output":{"text":"Hi","truncated":true}},
+  {"name":"stop sequence","provider":"anthropic","body":{"content":[{"type":"text","text":"Hi"}],"stop_reason":"stop_sequence"},"output":{"text":"Hi","truncated":false}},
+  {"name":"model length","provider":"mistral","body":{"choices":[{"message":{"content":"Hi"},"finish_reason":"model_length"}]},"output":{"text":"Hi","truncated":true}}
+ ],
  "breaker": {
   "config": {
    "use": {

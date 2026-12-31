@@ -424,7 +424,7 @@ class Need:
         body = res["body"] if "body" in res else _parse_body(res.get("text", ""))
         headers = {k.lower(): v for k, v in (res.get("headers") or {}).items()}
         s = res["status"]
-        seen = {"input": ctx["input"], "settings": ctx["settings"], "body": body, "headers": headers, "status": s}
+        seen = {"input": ctx["input"], "settings": ctx["settings"], "body": body, "headers": headers, "status": s, "maps": how.get("maps")}
         ok = s == 0 if kind == "exec" else 200 <= s < 300
         met = "success" not in how or same(lookup(seen, how["success"]["path"]), how["success"]["equals"])
 

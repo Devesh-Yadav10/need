@@ -52,7 +52,14 @@
         "text": "{{body.message.content}}",
         "model": "{{body.model}}",
         "input_tokens": "{{body.prompt_eval_count}}",
-        "output_tokens": "{{body.eval_count}}"
+        "output_tokens": "{{body.eval_count}}",
+        "truncated": "{{maps.truncated | get:body.done_reason}}"
+      },
+      "maps": {
+        "truncated": {
+          "stop": false,
+          "length": true
+        }
       },
       "tests": [
         {
@@ -84,14 +91,40 @@
                 "content": "Hello"
               },
               "prompt_eval_count": 4,
-              "eval_count": 2
+              "eval_count": 2,
+              "done_reason": "stop"
             }
           },
           "output": {
             "text": "Hello",
             "model": "l1",
             "input_tokens": 4,
-            "output_tokens": 2
+            "output_tokens": 2,
+            "truncated": false
+          }
+        },
+        {
+          "settings": {
+            "model": "l1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "max_tokens": 1
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "message": {
+                "role": "assistant",
+                "content": "Hel"
+              },
+              "done": true,
+              "done_reason": "length"
+            }
+          },
+          "output": {
+            "text": "Hel",
+            "truncated": true
           }
         }
       ]
