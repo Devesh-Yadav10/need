@@ -1,0 +1,198 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "xAI",
+  "docs": "https://docs.grok.com/developers/rest-api-reference/inference/chat-completions",
+  "hosts": [
+    "api.x.ai"
+  ],
+  "secrets": {
+    "XAI_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "settings": {
+    "model": {
+      "description": "Model to use when a call names none",
+      "default": "grok-4.6"
+    }
+  },
+  "implements": {
+    "text.generate": {
+      "request": {
+        "url": "https://api.x.ai/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer {{secret.XAI_API_KEY}}"
+        },
+        "json": {
+          "model": {
+            "$first": [
+              "{{input.model}}",
+              "{{settings.model}}"
+            ]
+          },
+          "messages": [
+            {
+              "$if": "input.system",
+              "role": "system",
+              "content": "{{input.system}}"
+            },
+            {
+              "role": "user",
+              "content": "{{input.prompt}}"
+            }
+          ],
+          "max_completion_tokens": "{{input.max_tokens}}"
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.error.message}}",
+            "{{body.message}}"
+          ]
+        }
+      },
+      "output": {
+        "text": "{{body.choices.0.message.content}}",
+        "model": "{{body.model}}",
+        "input_tokens": "{{body.usage.prompt_tokens}}",
+        "output_tokens": "{{body.usage.completion_tokens}}",
+        "truncated": "{{maps.truncated | get:body.choices.0.finish_reason}}"
+      },
+      "maps": {
+        "truncated": {
+          "stop": false,
+          "length": true
+        }
+      },
+      "tests": [
+        {
+          "input": {
+            "prompt": "Hi",
+            "system": "Be brief",
+            "max_tokens": 50
+          },
+          "request": {
+            "url": "https://api.x.ai/v1/chat/completions",
+            "json": {
+              "model": "grok-4.6",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "Be brief"
+                },
+                {
+                  "role": "user",
+                  "content": "Hi"
+                }
+              ],
+              "max_completion_tokens": 50
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "model": "grok-4.6",
+              "choices": [
+                {
+                  "message": {
+                    "role": "assistant",
+                    "content": "Hello"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 32,
+                "completion_tokens": 9
+              }
+            }
+          },
+          "output": {
+            "text": "Hello",
+            "model": "grok-4.6",
+            "input_tokens": 32,
+            "output_tokens": 9,
+            "truncated": false
+          }
+        },
+        {
+          "settings": {
+            "model": "m1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "max_tokens": 1
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "choices": [
+                {
+                  "message": {
+                    "role": "assistant",
+                    "content": "Hel"
+                  },
+                  "finish_reason": "length"
+                }
+              ]
+            }
+          },
+          "output": {
+            "text": "Hel",
+            "truncated": true
+          },
+          "request": {
+            "url": "https://api.x.ai/v1/chat/completions",
+            "json": {
+              "model": "m1",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Hi"
+                }
+              ],
+              "max_completion_tokens": 1
+            }
+          }
+        },
+        {
+          "settings": {
+            "model": "default-model"
+          },
+          "input": {
+            "prompt": "Hi",
+            "model": "override"
+          },
+          "request": {
+            "url": "https://api.x.ai/v1/chat/completions",
+            "json": {
+              "model": "override",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Hi"
+                }
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "choices": [
+                {
+                  "message": {
+                    "content": "Hello"
+                  }
+                }
+              ]
+            }
+          },
+          "output": {
+            "text": "Hello"
+          }
+        }
+      ]
+    }
+  }
+}
