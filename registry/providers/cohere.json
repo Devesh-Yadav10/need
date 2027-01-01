@@ -1,0 +1,196 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Cohere",
+  "docs": "https://docs.cohere.com/reference/embed",
+  "hosts": [
+    "api.cohere.com"
+  ],
+  "secrets": {
+    "COHERE_API_KEY": {
+      "description": "Cohere API key"
+    }
+  },
+  "settings": {
+    "model": {
+      "description": "Embedding model when a call names none",
+      "default": "embed-v4.0"
+    },
+    "inputType": {
+      "description": "Use search_document for indexed texts or search_query for searches",
+      "default": "search_document"
+    }
+  },
+  "implements": {
+    "text.embed": {
+      "request": {
+        "url": "https://api.cohere.com/v2/embed",
+        "headers": {
+          "authorization": "Bearer {{secret.COHERE_API_KEY}}"
+        },
+        "json": {
+          "model": {
+            "$first": [
+              "{{input.model}}",
+              "{{settings.model}}"
+            ]
+          },
+          "texts": "{{input.texts}}",
+          "input_type": "{{settings.inputType}}",
+          "embedding_types": [
+            "float"
+          ]
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "vectors": "{{body.embeddings.float}}"
+      },
+      "tests": [
+        {
+          "settings": {},
+          "input": {
+            "texts": [
+              "hello",
+              "goodbye"
+            ]
+          },
+          "request": {
+            "url": "https://api.cohere.com/v2/embed",
+            "json": {
+              "texts": [
+                "hello",
+                "goodbye"
+              ],
+              "model": "embed-v4.0",
+              "input_type": "search_document",
+              "embedding_types": [
+                "float"
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "embeddings": {
+                "float": [
+                  [
+                    0.016296387,
+                    -0.008354187
+                  ],
+                  [
+                    -0.04699707,
+                    0.00013196468
+                  ]
+                ]
+              }
+            }
+          },
+          "output": {
+            "vectors": [
+              [
+                0.016296387,
+                -0.008354187
+              ],
+              [
+                -0.04699707,
+                0.00013196468
+              ]
+            ]
+          }
+        },
+        {
+          "settings": {
+            "inputType": "search_query",
+            "model": "embed-english-v3.0"
+          },
+          "input": {
+            "texts": [
+              "where?"
+            ]
+          },
+          "request": {
+            "url": "https://api.cohere.com/v2/embed",
+            "json": {
+              "texts": [
+                "where?"
+              ],
+              "model": "embed-english-v3.0",
+              "input_type": "search_query",
+              "embedding_types": [
+                "float"
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "embeddings": {
+                "float": [
+                  [
+                    0.2,
+                    0.4
+                  ]
+                ]
+              }
+            }
+          },
+          "output": {
+            "vectors": [
+              [
+                0.2,
+                0.4
+              ]
+            ]
+          }
+        },
+        {
+          "settings": {
+            "model": "embed-english-v3.0"
+          },
+          "input": {
+            "texts": [
+              "article"
+            ],
+            "model": "embed-v4.0"
+          },
+          "request": {
+            "url": "https://api.cohere.com/v2/embed",
+            "json": {
+              "texts": [
+                "article"
+              ],
+              "model": "embed-v4.0",
+              "input_type": "search_document",
+              "embedding_types": [
+                "float"
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "embeddings": {
+                "float": [
+                  [
+                    0.1,
+                    0.9
+                  ]
+                ]
+              }
+            }
+          },
+          "output": {
+            "vectors": [
+              [
+                0.1,
+                0.9
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
